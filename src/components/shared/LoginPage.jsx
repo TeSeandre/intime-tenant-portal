@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { supabase } from '../../lib/supabase'
 
 export default function LoginPage() {
   const { signIn } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -78,7 +79,7 @@ export default function LoginPage() {
         .eq('id', data.user.id)
         .single()
       if (profileErr || !['admin', 'tenant'].includes(profile?.role)) throw new Error('Your account profile is unavailable. Please try again or contact your property manager.')
-      navigate(profile.role === 'admin' ? '/admin/dashboard' : '/tenant/dashboard')
+      navigate(profile.role === 'admin' ? '/admin/dashboard' : location.state?.renewal ? '/tenant/lease-renewal' : '/tenant/dashboard', { replace: true })
     } catch (err) {
       setError(err.message ?? 'Login failed. Check your credentials.')
     } finally {
@@ -103,7 +104,7 @@ export default function LoginPage() {
         .eq('id', user.id)
         .single()
       if (profileErr || !['admin', 'tenant'].includes(profile?.role)) throw new Error('Your account profile is unavailable. Please try again or contact your property manager.')
-      navigate(profile.role === 'admin' ? '/admin/dashboard' : '/tenant/dashboard')
+      navigate(profile.role === 'admin' ? '/admin/dashboard' : location.state?.renewal ? '/tenant/lease-renewal' : '/tenant/dashboard', { replace: true })
     } catch (err) {
       setError(err.message ?? 'Failed to set password.')
     } finally {

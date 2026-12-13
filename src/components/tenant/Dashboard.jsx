@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import NavLayout from '../shared/NavLayout'
+import RenewalReminder from './RenewalReminder'
 import { useAuth } from '../../hooks/useAuth'
 import { useLedger } from '../../hooks/useLedger'
 import { supabase } from '../../lib/supabase'
@@ -219,6 +220,7 @@ export default function TenantDashboard() {
           </Link>
         </div>
 
+        <RenewalReminder />
         <section aria-label="Resident services" style={{ marginBottom: 28 }}>
           <h2 style={{fontFamily:'Playfair Display, Georgia, serif',fontSize:22,color:T.bright,marginBottom:12}}>Resident services</h2>
           <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:12}}>

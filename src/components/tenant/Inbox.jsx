@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import NavLayout from '../shared/NavLayout'
+import RenewalReminder from './RenewalReminder'
 import MessageThread from '../shared/MessageThread'
 import { useAuth } from '../../hooks/useAuth'
 import { supabase } from '../../lib/supabase'
@@ -36,11 +37,12 @@ export default function Inbox() {
     <NavLayout>
       <div style={{
         maxWidth: '640px', margin: '0 auto', fontFamily: font,
-        display: 'flex', flexDirection: 'column', height: 'calc(100vh - 10rem)',
+        display: 'flex', flexDirection: 'column', minHeight: 'calc(100vh - 10rem)',
       }}>
         <h1 style={{ fontSize: '20px', fontWeight: 400, color: T.tan, marginBottom: '20px', letterSpacing: '0.3px' }}>
           Inbox
         </h1>
+        <RenewalReminder />
 
         {loading ? (
           <div style={{ display: 'flex', justifyContent: 'center', padding: '64px' }}>

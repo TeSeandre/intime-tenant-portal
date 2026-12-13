@@ -2,6 +2,7 @@ import DocumentLink from '../shared/DocumentLink'
 import { useEffect, useState } from 'react'
 import HouseSpinner from '../shared/HouseSpinner'
 import NavLayout from '../shared/NavLayout'
+import RenewalReminder from './RenewalReminder'
 import SignaturePad from '../shared/SignaturePad'
 import { useAuth } from '../../hooks/useAuth'
 import { supabase } from '../../lib/supabase'
@@ -87,6 +88,7 @@ export default function LeaseViewer() {
         <h1 style={{ fontSize: '20px', fontWeight: 400, color: T.tan, marginBottom: '24px', letterSpacing: '0.3px' }}>
           Your Lease
         </h1>
+        <RenewalReminder />
 
         {error && (
           <div style={{

@@ -128,6 +128,7 @@ export default function AdminDashboard() {
         </h1>
 
         <RentOverview />
+        <Link to='/admin/renewals' style={{display:'block',background:T.bgCard,border:'1px solid '+T.tanGhost,borderRadius:12,padding:18,marginBottom:20,textDecoration:'none',color:T.bright}}><span style={{fontSize:18,fontFamily:'Playfair Display, Georgia, serif'}}>Lease renewal management →</span><p style={{fontSize:13,color:T.textMid,margin:'6px 0 0'}}>Send private inquiries and review tenant responses.</p></Link>
 
         {/* Stats grid */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '24px' }}>

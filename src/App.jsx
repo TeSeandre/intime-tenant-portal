@@ -1,9 +1,11 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from './hooks/useAuth'
 import HouseSpinner from './components/shared/HouseSpinner'
 
 // Tenant pages
 import TenantDashboard from './components/tenant/Dashboard'
+import LeaseRenewal from './components/tenant/LeaseRenewal'
+import RenewalAdmin from './components/admin/RenewalAdmin'
 import PaymentPanel from './components/tenant/PaymentPanel'
 import PaymentHistory from './components/tenant/PaymentHistory'
 import LeaseViewer from './components/tenant/LeaseViewer'
@@ -36,9 +38,10 @@ function SessionUnavailable() {
 }
 
 function RequireTenant({ children }) {
+  const location = useLocation()
   const { loading, session, profile, profileError } = useAuth()
   if (loading) return <HouseSpinner />
-  if (!session) return <Navigate to='/login' replace />
+  if (!session) return <Navigate to='/login' replace state={{ renewal: location.pathname === '/tenant/lease-renewal' }} />
   if (profileError || !profile) return <SessionUnavailable />
   if (profile.role !== 'tenant') return <Navigate to='/admin/dashboard' replace />
   return children
@@ -75,7 +78,10 @@ export default function App() {
         <Route path='/tenant/profile' element={<RequireTenant><Profile /></RequireTenant>} />
         <Route path='/tenant/review' element={<RequireTenant><ReviewForm /></RequireTenant>} />
 
+        <Route path='/tenant/lease-renewal' element={<RequireTenant><LeaseRenewal /></RequireTenant>} />
+
         {/* Admin routes */}
+        <Route path='/admin/renewals' element={<RequireAdmin><RenewalAdmin /></RequireAdmin>} />
         <Route path='/admin/dashboard' element={<RequireAdmin><AdminDashboard /></RequireAdmin>} />
         <Route path='/admin/tenants' element={<RequireAdmin><TenantList /></RequireAdmin>} />
         <Route path='/admin/tenants/:tenantId' element={<RequireAdmin><TenantDetail /></RequireAdmin>} />

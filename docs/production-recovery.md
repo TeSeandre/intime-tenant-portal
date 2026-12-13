@@ -1,0 +1,10 @@
+# InTime Realty release and recovery runbook
+Updated December 13, 2026. This is a plan, not evidence of a completed backup.
+## Backup gate
+The current Supabase organization is Free. Verify the project Database > Backups panel and actual restore points; do not assume recoverability. Use the official CLI backup/restore guide (https://supabase.com/docs/guides/platform/backups). Export roles, schema and data to encrypted off-site storage using trusted operator credentials configured locally; never commit dumps or secrets. Separately export private Storage document objects and manifest with checksums, and keep protected configuration and authentication recovery information. Export Airtable records/schema separately. Test restore in a separate non-production project, compare record counts, document checksums and access policies, and verify tenant/admin login. Record backup dates, recovery time, and results. Suggested cadence: daily database backup, weekly storage/Airtable copies, before each release, monthly restore drill. No paid plan changes without approval.
+## Release gate
+1. Confirm correct tenant account and lease/unit assignment. Reconcile historical rent receipts and balances; never auto-credit an email alone.
+2. Test authenticated workflows and negative authorization tests, including renewal invitation and response (one per inquiry), cash payment notification, private documents, messaging, owner-only link, phone and keyboard use. Use designated test identities; do not publish actual inquiry until approved.
+3. Confirm backups and restore drill; record current production deployment ID and commit. Prior production candidate: dpl_Ervmrc6AnYkHATEzxchc5F9XHwoV / 2b5dca803e60ae5b623f2510dfaa92e25541153e. Recheck before release.
+4. Stage production build with production configuration, test exact build; promote only after gates pass. Check logs, public routes and authenticated smoke tests; rollback in Vercel if critical regressions. Frontend rollback does not undo database migrations.
+5. Do not run a destructive database restore against production to test recovery.
