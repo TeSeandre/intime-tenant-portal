@@ -1,3 +1,4 @@
+import DocumentLink from '../shared/DocumentLink'
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import NavLayout from '../shared/NavLayout'
@@ -238,14 +239,14 @@ export default function TenantDetail() {
                   </span>
                 </div>
                 {lease.pdf_url && (
-                  <a
-                    href={lease.pdf_url}
+                  <DocumentLink
+                    documentUrl={lease.pdf_url}
                     target='_blank'
                     rel='noreferrer'
                     style={{ fontSize: '12px', color: T.terra, textDecoration: 'none', letterSpacing: '0.3px' }}
                   >
                     View Lease PDF →
-                  </a>
+                  </DocumentLink>
                 )}
               </div>
             )}

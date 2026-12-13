@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect } from 'react'
+import HouseSpinner from '../shared/HouseSpinner'
 import NavLayout from '../shared/NavLayout'
 import { useAuth } from '../../hooks/useAuth'
 import { useLedger } from '../../hooks/useLedger'
@@ -60,18 +61,7 @@ export default function PaymentHistory() {
 
   if (error) return <NavLayout><div role="alert"><h1>Payment history unavailable</h1><p>Refresh the page to try again. No balance is shown until your records load successfully.</p></div></NavLayout>
   if (loading) {
-    return (
-      <NavLayout>
-        <div style={{ display: 'flex', justifyContent: 'center', padding: '64px' }}>
-          <div style={{
-            width: '28px', height: '28px', borderRadius: '50%',
-            border: `2px solid ${T.terra}`, borderTopColor: 'transparent',
-            animation: 'spin 0.8s linear infinite',
-          }} />
-          <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-        </div>
-      </NavLayout>
-    )
+    return <NavLayout><HouseSpinner compact message="Loading your records" /></NavLayout>
   }
 
   return (

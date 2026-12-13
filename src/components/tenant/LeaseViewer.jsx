@@ -1,4 +1,6 @@
+import DocumentLink from '../shared/DocumentLink'
 import { useEffect, useState } from 'react'
+import HouseSpinner from '../shared/HouseSpinner'
 import NavLayout from '../shared/NavLayout'
 import SignaturePad from '../shared/SignaturePad'
 import { useAuth } from '../../hooks/useAuth'
@@ -12,6 +14,7 @@ function leaseProgress(startDate, endDate) {
   const start = new Date(startDate).getTime()
   const end = new Date(endDate).getTime()
   const now = Date.now()
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return 0
   return Math.min(Math.max(Math.round(((now - start) / (end - start)) * 100), 0), 100)
 }
 
@@ -72,18 +75,7 @@ export default function LeaseViewer() {
   }
 
   if (loading) {
-    return (
-      <NavLayout>
-        <div style={{ display: 'flex', justifyContent: 'center', padding: '64px' }}>
-          <div style={{
-            width: '28px', height: '28px', borderRadius: '50%',
-            border: `2px solid ${T.terra}`, borderTopColor: 'transparent',
-            animation: 'spin 0.8s linear infinite',
-          }} />
-          <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-        </div>
-      </NavLayout>
-    )
+    return <NavLayout><HouseSpinner compact message="Loading your records" /></NavLayout>
   }
 
   const progress = lease ? leaseProgress(lease.start_date, lease.end_date) : 0
@@ -149,9 +141,9 @@ export default function LeaseViewer() {
                   {profile?.full_name ?? 'Tenant'}
                 </div>
                 <div style={{ fontSize: '12px', color: T.textMid, marginTop: '3px', fontFamily: mono }}>
-                  {new Date(lease.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                  {new Date(lease.start_date+'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                   {' → '}
-                  {new Date(lease.end_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                  {new Date(lease.end_date+'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                 </div>
               </div>
               <div style={{
@@ -173,7 +165,7 @@ export default function LeaseViewer() {
               </div>
               <div style={{ width: '100%', height: '4px', background: T.tanFaded, borderRadius: '4px', overflow: 'hidden' }}>
                 <div style={{
-                  height: '100%', width: hovered ? `${progress}%` : `${Math.max(progress - 3, 0)}%`,
+                  height: '100%', width: `${progress}%`,
                   background: `linear-gradient(90deg, ${T.olive}, ${T.terra})`,
                   borderRadius: '4px', transition: 'width 600ms cubic-bezier(0.34,1.56,0.64,1)',
                   boxShadow: hovered ? `0 0 8px ${T.oliveGlow}` : 'none',
@@ -190,7 +182,7 @@ export default function LeaseViewer() {
               overflow: 'hidden',
             }}>
               {lease.pdf_url && (
-                <a href={lease.pdf_url} target='_blank' rel='noreferrer' style={{
+                <DocumentLink documentUrl={lease.pdf_url} target='_blank' rel='noreferrer' style={{
                   fontSize: '11px', letterSpacing: '0.5px', color: T.terra,
                   padding: '6px 12px', borderRadius: '6px', background: T.terraFaded,
                   border: `1px solid ${T.terraGlow}`, textDecoration: 'none',
@@ -198,7 +190,7 @@ export default function LeaseViewer() {
                   transition: 'all 300ms ease 0ms',
                 }}>
                   View PDF
-                </a>
+                </DocumentLink>
               )}
               {!isSigned && lease.pdf_url && (
                 <button onClick={() => setShowPad(!showPad)} style={{

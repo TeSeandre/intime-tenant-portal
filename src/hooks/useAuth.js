@@ -1,75 +1,60 @@
-import { useEffect, useState } from 'react'
+import { createContext, createElement, useCallback, useContext, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 
-export function useAuth() {
+const AuthContext = createContext(null)
+export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
+  const [ready, setReady] = useState(false)
   const [profile, setProfile] = useState(null)
-  const [loading, setLoading] = useState(true)
   const [profileError, setProfileError] = useState(null)
-
+  const [profileLoading, setProfileLoading] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const uid = session?.user?.id ?? null
   useEffect(() => {
-    let cancelled = false
-
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, s) => {
-      if (cancelled) return
-      setSession(s)
-      if (s) {
-        fetchProfile(s.user.id, () => cancelled)
-      } else {
-        setProfile(null)
-        setProfileError(null)
-        setLoading(false)
-      }
+    let alive = true
+    const timer = setTimeout(() => { if (alive) { setReady(true); setProfileError('Session lookup timed out') } }, 15000)
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => {
+      if (!alive) return
+      clearTimeout(timer)
+      setSession(next); setReady(true)
+      if (!next) { setProfile(null); setProfileError(null); setProfileLoading(false) }
     })
-
-    supabase.auth.getSession().then(({ data: { session: s } }) => {
-      if (!s && !cancelled) setLoading(false)
-    })
-
-    return () => { cancelled = true; listener.subscription.unsubscribe() }
+    return () => { alive = false; clearTimeout(timer); listener.subscription.unsubscribe() }
   }, [])
-
-  async function fetchProfile(userId, isCancelled) {
-    setLoading(true)
-    try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .single()
-      if (isCancelled()) return
-      if (error) throw error
-      setProfile(data)
-      setProfileError(null)
-    } catch (err) {
-      if (isCancelled()) return
-      setProfile(null)
-      setProfileError(err.message)
-    } finally {
-      if (!isCancelled()) setLoading(false)
+  useEffect(() => {
+    if (!uid) return
+    let alive = true
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 15000)
+    async function load() {
+      setProfileLoading(true); setProfileError(null)
+      try {
+        const { data, error } = await supabase.from('profiles').select('*').eq('id', uid).abortSignal(controller.signal).single()
+        if (error || !data || !['tenant','admin'].includes(data.role)) throw new Error('Account profile unavailable')
+        if (alive) setProfile(data)
+      } catch (error) {
+        if (alive) { setProfile(null); setProfileError(error.message || 'Account profile unavailable') }
+      } finally { clearTimeout(timer); if (alive) setProfileLoading(false) }
     }
-  }
-
-  async function signIn(email, password) {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+    load()
+    return () => { alive = false; controller.abort(); clearTimeout(timer) }
+  }, [uid, attempt])
+  const retryProfile = useCallback(() => { setProfileError(null); setAttempt(x => x + 1) }, [])
+  const signIn = useCallback(async (email,password) => {
+    const {data,error} = await supabase.auth.signInWithPassword({email,password})
     if (error) throw error
     return data
-  }
-
-  async function signOut() {
-    await supabase.auth.signOut()
-  }
-
-  return {
-    session,
-    user: session?.user ?? null,
-    profile,
-    role: profile?.role ?? null,
-    isAdmin: profile?.role === 'admin',
-    isTenant: profile?.role === 'tenant',
-    loading,
-    profileError,
-    signIn,
-    signOut,
-  }
+  }, [])
+  const signOut = useCallback(async () => {
+    const {error} = await supabase.auth.signOut()
+    if (error) throw error
+  }, [])
+  const activeProfile = uid && profile?.id === uid ? profile : null
+  const loading = !ready || (!!uid && (profileLoading || (!activeProfile && !profileError)))
+  return createElement(AuthContext.Provider, {value:{session,user:session?.user??null,profile:activeProfile,role:activeProfile?.role??null,isAdmin:activeProfile?.role==='admin',isTenant:activeProfile?.role==='tenant',loading,profileError,retryProfile,signIn,signOut}}, children)
+}
+export function useAuth() {
+  const value = useContext(AuthContext)
+  if (!value) throw new Error('AuthProvider is required')
+  return value
 }

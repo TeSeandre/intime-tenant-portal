@@ -30,11 +30,16 @@ import PropertiesPage from './components/PropertiesPage'
 import PrivacyPage from './components/PrivacyPage'
 import TermsPage from './components/TermsPage'
 
+function SessionUnavailable() {
+  const { retryProfile, signOut } = useAuth()
+  return <main className="portal-recovery"><div role="alert"><h1>We couldn't load your account</h1><p>Your connection or account profile may be temporarily unavailable. Try again, or sign out and contact your property manager.</p><button onClick={retryProfile}>Try again</button><button onClick={() => signOut().catch(() => window.location.reload())}>Sign out</button></div></main>
+}
+
 function RequireTenant({ children }) {
   const { loading, session, profile, profileError } = useAuth()
   if (loading) return <HouseSpinner />
   if (!session) return <Navigate to='/login' replace />
-  if (profileError || !profile) return <Navigate to='/login' replace />
+  if (profileError || !profile) return <SessionUnavailable />
   if (profile.role !== 'tenant') return <Navigate to='/admin/dashboard' replace />
   return children
 }
@@ -43,7 +48,7 @@ function RequireAdmin({ children }) {
   const { loading, session, profile, profileError } = useAuth()
   if (loading) return <HouseSpinner />
   if (!session) return <Navigate to='/login' replace />
-  if (profileError || !profile) return <Navigate to='/login' replace />
+  if (profileError || !profile) return <SessionUnavailable />
   if (profile.role !== 'admin') return <Navigate to='/tenant/dashboard' replace />
   return children
 }
