@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import NavLayout from '../shared/NavLayout'
+import RentOverview from './RentOverview'
 import { supabase } from '../../lib/supabase'
 import T from '../../lib/theme'
 const font = "'DM Sans', 'Avenir', sans-serif"
@@ -105,6 +106,7 @@ export default function AdminDashboard() {
           supabase.from('maintenance').select('id', { count: 'exact', head: true }).in('status', ['open', 'in_progress']),
           supabase.from('units').select('id', { count: 'exact', head: true }).eq('status', 'vacant'),
         ])
+        if ([tenantsRes,paymentsRes,maintenanceRes,unitsRes].some(r=>r.error)) throw new Error('Dashboard statistics unavailable')
         setStats({
           totalTenants: tenantsRes.count ?? 0,
           pendingPayments: paymentsRes.count ?? 0,
@@ -124,6 +126,8 @@ export default function AdminDashboard() {
         <h1 style={{ fontSize: '20px', fontWeight: 400, color: T.tan, marginBottom: '24px', letterSpacing: '0.3px' }}>
           Admin Dashboard
         </h1>
+
+        <RentOverview />
 
         {/* Stats grid */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '24px' }}>
