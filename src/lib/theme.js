@@ -34,8 +34,8 @@ const THEMES = {
     oliveGlow: "rgba(107,132,85,0.18)",
     oliveFaded: "rgba(107,132,85,0.10)",
 
-    textDim: "rgba(196,168,130,0.35)",
-    textMid: "rgba(196,168,130,0.6)",
+    textDim: "rgba(196,168,130,0.85)",
+    textMid: "rgba(196,168,130,0.85)",
     textMuted: "rgba(196,168,130,0.4)",
     textSoft: "rgba(196,168,130,0.6)",
     dim: "rgba(196,168,130,0.3)",
@@ -70,13 +70,13 @@ const THEMES = {
     oliveGlow: "rgba(143,171,114,0.18)",
     oliveFaded: "rgba(143,171,114,0.10)",
 
-    textDim: "rgba(107,132,85,0.4)",
-    textMid: "rgba(107,132,85,0.7)",
+    textDim: "#D4B896",
+    textMid: "#D4B896",
     textMuted: "rgba(107,132,85,0.45)",
     textSoft: "rgba(107,132,85,0.65)",
     dim: "rgba(107,132,85,0.35)",
     mid: "rgba(107,132,85,0.6)",
-    bright: "rgba(107,132,85,0.88)",
+    bright: "#D4B896",
   },
 
   desertClay: {
@@ -106,8 +106,8 @@ const THEMES = {
     oliveGlow: "rgba(139,105,20,0.2)",
     oliveFaded: "rgba(139,105,20,0.10)",
 
-    textDim: "rgba(44,28,16,0.35)",
-    textMid: "rgba(44,28,16,0.6)",
+    textDim: "#514638",
+    textMid: "#514638",
     textMuted: "rgba(44,28,16,0.4)",
     textSoft: "rgba(44,28,16,0.65)",
     dim: "rgba(44,28,16,0.3)",
@@ -119,8 +119,8 @@ const THEMES = {
 const THEME_ORDER = ['warmEarth', 'deepForest', 'desertClay']
 
 // UTC days since epoch mod 3 → picks the day's theme automatically
-const dayIndex = Math.floor(Date.now() / (1000 * 60 * 60 * 24)) % 3
 
+const dayIndex = Math.floor(Date.now() / (1000 * 60 * 60 * 24)) % 3
 export const currentThemeKey = THEME_ORDER[dayIndex]
 export const T = THEMES[currentThemeKey]
 export { THEMES, THEME_ORDER }

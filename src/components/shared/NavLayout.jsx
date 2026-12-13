@@ -31,15 +31,19 @@ export default function NavLayout({ children }) {
   const visibleLinks = links
 
   const tabRefs = useRef([])
-  const [indicator, setIndicator] = useState({ left: 0, width: 0 })
+  const [indicator, setIndicator] = useState({ left: 0, top: 0, width: 0, height: 0 })
 
   useEffect(() => {
-    const activeIdx = visibleLinks.findIndex(l => location.pathname === l.to)
-    if (activeIdx >= 0 && tabRefs.current[activeIdx]) {
+    const measure = () => {
+      const activeIdx = visibleLinks.findIndex(l => location.pathname === l.to)
       const el = tabRefs.current[activeIdx]
-      setIndicator({ left: el.offsetLeft, width: el.offsetWidth })
+      if (el) setIndicator({ left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight })
+      else setIndicator({ left: 0, top: 0, width: 0, height: 0 })
     }
-  }, [location.pathname])
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [location.pathname, isAdmin])
 
   async function handleSignOut() {
     await signOut()
@@ -47,15 +51,16 @@ export default function NavLayout({ children }) {
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: T.bg, fontFamily: font }}>
+    <div className="portal-shell" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: T.bg, fontFamily: font }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap');
-        .nav-mobile { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: max(4px, env(safe-area-inset-bottom)); }
-        .nav-mobile > div:not(:first-child) { flex: 0 0 auto !important; min-width: 84px; }
+        .nav-mobile { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 6px 8px max(6px, env(safe-area-inset-bottom)) !important; }
+        .nav-mobile > div { min-width: 0; }
+        .nav-mobile a { overflow-wrap: anywhere; }
         .nav-mobile a { min-height: 44px; display: grid !important; place-items: center; }
-        .main-content { min-width: 0; }
+        .portal-shell :focus-visible { outline: 2px solid ${T.terra} !important; outline-offset: 3px; }
         .nav-sidebar { display: none; }
-        .main-content { padding: 20px 16px 100px; }
+        .main-content { padding: 24px 16px calc(124px + env(safe-area-inset-bottom)); }
         @media (min-width: 640px) {
           .nav-mobile { display: none !important; }
           .nav-sidebar { display: flex !important; }
@@ -63,6 +68,7 @@ export default function NavLayout({ children }) {
         }
       `}</style>
 
+      <a className="portal-skip" href="#main-content">Skip to content</a>
       {/* Header */}
       <header style={{
         background: T.bgCard, padding: '14px 20px',
@@ -94,14 +100,14 @@ export default function NavLayout({ children }) {
       </header>
 
       {/* Mobile bottom tab bar */}
-      <nav aria-label="Portal navigation" className="nav-mobile" style={{
+      <nav aria-label="Resident navigation" className="nav-mobile" style={{
         position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 50,
         background: T.bgCard, borderTop: `1px solid ${T.tanFaded}`,
         padding: '4px', gap: '2px',
       }}>
         {/* Sliding indicator */}
         <div style={{
-          position: 'absolute', top: '4px', bottom: '4px',
+          position: 'absolute', top: `${indicator.top}px`, height: `${indicator.height}px`,
           left: `${indicator.left}px`, width: `${indicator.width}px`,
           background: `linear-gradient(135deg, ${T.terraFaded}, ${T.terraGlow})`,
           borderRadius: '8px', border: `1px solid ${T.terra}`,
@@ -116,7 +122,7 @@ export default function NavLayout({ children }) {
               style={({ isActive }) => ({
                 display: 'block', padding: '10px 4px', textAlign: 'center',
                 fontSize: '12px', letterSpacing: '0.2px', fontFamily: font,
-                color: isActive ? T.tan : T.textDim,
+                color: isActive ? T.bright : T.textMid,
                 fontWeight: isActive ? 500 : 400,
                 textDecoration: 'none', position: 'relative', zIndex: 1,
                 transition: 'color 300ms ease',
@@ -131,7 +137,7 @@ export default function NavLayout({ children }) {
       {/* Desktop layout */}
       <div style={{ display: 'flex', flex: 1 }}>
         {/* Sidebar */}
-        <aside className="nav-sidebar" style={{
+        <aside aria-label="Portal navigation" className="nav-sidebar" style={{
           width: '200px', background: T.bgCard,
           borderRight: `1px solid ${T.tanFaded}`,
           padding: '24px 12px', flexDirection: 'column', gap: '2px',
@@ -159,7 +165,7 @@ export default function NavLayout({ children }) {
         </aside>
 
         {/* Main content */}
-        <main className="main-content" style={{ flex: 1, overflowY: 'auto' }}>
+        <main id="main-content" tabIndex={-1} className="main-content" style={{ flex: 1, overflowY: 'auto' }}>
           {children}
         </main>
       </div>
