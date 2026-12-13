@@ -56,8 +56,9 @@ function SummaryCard({ label, value, accent }) {
 
 export default function PaymentHistory() {
   const { user } = useAuth()
-  const { payments, charges, balance, totalCharged, totalPaid, loading } = useLedger(user?.id)
+  const { payments, charges, balance, totalCharged, totalPaid, loading, error } = useLedger(user?.id)
 
+  if (error) return <NavLayout><div role="alert"><h1>Payment history unavailable</h1><p>Refresh the page to try again. No balance is shown until your records load successfully.</p></div></NavLayout>
   if (loading) {
     return (
       <NavLayout>

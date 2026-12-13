@@ -59,6 +59,7 @@ export default function LeaseViewer() {
         .from('leases')
         .update({ pdf_url: signedUrl, signed_at: signedAt.toISOString(), signature_data: sigDataUrl })
         .eq('id', lease.id)
+        .select('id').single()
       if (updateErr) throw updateErr
       setLease(prev => ({ ...prev, pdf_url: signedUrl, signed_at: signedAt.toISOString() }))
       setShowPad(false)
@@ -183,8 +184,8 @@ export default function LeaseViewer() {
             {/* Hover actions */}
             <div style={{
               display: 'flex', gap: '10px', flexWrap: 'wrap',
-              maxHeight: hovered ? '50px' : '0',
-              opacity: hovered ? 1 : 0,
+              maxHeight: 'none',
+              opacity: 1,
               transition: 'all 400ms cubic-bezier(0.34,1.56,0.64,1)',
               overflow: 'hidden',
             }}>
@@ -193,7 +194,7 @@ export default function LeaseViewer() {
                   fontSize: '11px', letterSpacing: '0.5px', color: T.terra,
                   padding: '6px 12px', borderRadius: '6px', background: T.terraFaded,
                   border: `1px solid ${T.terraGlow}`, textDecoration: 'none',
-                  transform: hovered ? 'translateY(0)' : 'translateY(8px)',
+                  transform: 'translateY(0)',
                   transition: 'all 300ms ease 0ms',
                 }}>
                   View PDF
@@ -204,7 +205,7 @@ export default function LeaseViewer() {
                   fontSize: '11px', letterSpacing: '0.5px', color: T.terra,
                   padding: '6px 12px', borderRadius: '6px', background: T.terraFaded,
                   border: `1px solid ${T.terraGlow}`, cursor: 'pointer', fontFamily: font,
-                  transform: hovered ? 'translateY(0)' : 'translateY(8px)',
+                  transform: 'translateY(0)',
                   transition: 'all 300ms ease 80ms',
                 }}>
                   {showPad ? 'Cancel' : 'Sign Lease'}

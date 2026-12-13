@@ -16,7 +16,7 @@ const inputStyle = {
 
 export default function PaymentPanel() {
   const { user } = useAuth()
-  const { balance, loading: ledgerLoading } = useLedger(user?.id)
+  const { balance, loading: ledgerLoading, error: ledgerError } = useLedger(user?.id)
   const [amount, setAmount] = useState('')
   const [referenceNote, setReferenceNote] = useState('')
   const [dueDate, setDueDate] = useState('')
@@ -27,7 +27,7 @@ export default function PaymentPanel() {
   const fmt = n => `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: 2 })}`
 
   async function handleSubmit() {
-    if (!amount || isNaN(Number(amount)) || Number(amount) <= 0) {
+    if (!/^\d+(?:\.\d{1,2})?$/.test(amount) || Number(amount) <= 0) {
       setError('Enter a valid payment amount.')
       return
     }
@@ -81,10 +81,11 @@ export default function PaymentPanel() {
             Balance Due
           </div>
           <div style={{ fontSize: '36px', fontWeight: 300, color: balance > 0 ? T.terra : T.tan, fontFamily: mono }}>
-            {ledgerLoading ? '—' : fmt(balance)}
+            {ledgerLoading || ledgerError ? '—' : fmt(balance)}
           </div>
         </div>
 
+        {ledgerError && <p role="alert" style={{ color: T.tan }}>Balance unavailable. Confirm the amount with your manager before submitting.</p>}
         {/* Zelle instructions */}
         <div style={{
           background: T.bgCard, borderRadius: '10px', padding: '14px 16px',
@@ -122,10 +123,10 @@ export default function PaymentPanel() {
           border: `1px solid ${T.tanFaded}`, display: 'flex', flexDirection: 'column', gap: '16px',
         }}>
           <div>
-            <label style={{ fontSize: '11px', letterSpacing: '1px', color: T.textDim, textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+            <label htmlFor="payment-amount" style={{ fontSize: '11px', letterSpacing: '1px', color: T.textDim, textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
               Amount ($)
             </label>
-            <input
+            <input id="payment-amount"
               type='number' min='1' step='0.01' value={amount}
               onChange={e => setAmount(e.target.value)}
               placeholder='0.00'
@@ -136,10 +137,10 @@ export default function PaymentPanel() {
           </div>
 
           <div>
-            <label style={{ fontSize: '11px', letterSpacing: '1px', color: T.textDim, textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+            <label htmlFor="payment-dueDate" style={{ fontSize: '11px', letterSpacing: '1px', color: T.textDim, textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
               Due Date (optional)
             </label>
-            <input
+            <input id="payment-dueDate"
               type='date' value={dueDate}
               onChange={e => setDueDate(e.target.value)}
               style={{ ...inputStyle, colorScheme: 'dark' }}
@@ -149,10 +150,10 @@ export default function PaymentPanel() {
           </div>
 
           <div>
-            <label style={{ fontSize: '11px', letterSpacing: '1px', color: T.textDim, textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+            <label htmlFor="payment-referenceNote" style={{ fontSize: '11px', letterSpacing: '1px', color: T.textDim, textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
               Zelle Confirmation / Note
             </label>
-            <textarea
+            <textarea id="payment-referenceNote"
               rows={2} value={referenceNote}
               onChange={e => setReferenceNote(e.target.value)}
               placeholder='Paste your Zelle confirmation number or note'
@@ -165,6 +166,7 @@ export default function PaymentPanel() {
           {/* Animated submit button */}
           <button
             onClick={btnState === 'idle' ? handleSubmit : undefined}
+            disabled={btnState !== 'idle'}
             style={{
               padding: '14px', borderRadius: '10px', border: 'none',
               fontFamily: font, fontSize: '13px', fontWeight: 500,

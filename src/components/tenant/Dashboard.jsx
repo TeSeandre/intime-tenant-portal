@@ -79,11 +79,12 @@ function StatCard({ label, sub, color, children, delay = 0 }) {
 
 export default function TenantDashboard() {
   const { user, profile } = useAuth()
-  const { balance, loading: ledgerLoading } = useLedger(user?.id)
+  const { balance, loading: ledgerLoading, error: ledgerError } = useLedger(user?.id)
   const [unit, setUnit] = useState(null)
   const [announcements, setAnnouncements] = useState([])
   const [openTickets, setOpenTickets] = useState(0)
   const [dataLoaded, setDataLoaded] = useState(false)
+  const [dashboardError, setDashboardError] = useState(false)
 
   useEffect(() => {
     if (!user) return
@@ -106,12 +107,14 @@ export default function TenantDashboard() {
             .eq('tenant_id', user.id)
             .in('status', ['open', 'in_progress']),
         ])
+        if (tenantRes.error || announcementsRes.error || maintenanceRes.error) throw new Error('Dashboard unavailable')
         if (tenantRes.data?.units) setUnit(tenantRes.data.units)
         if (announcementsRes.data) setAnnouncements(announcementsRes.data)
         if (maintenanceRes.count != null) setOpenTickets(maintenanceRes.count)
         setDataLoaded(true)
       } catch {
-        setDataLoaded(true)
+        setDashboardError(true)
+        setDataLoaded(false)
       }
     }
     load()
@@ -134,10 +137,11 @@ export default function TenantDashboard() {
           )}
         </div>
 
+        {(ledgerError || dashboardError) && <p role="alert" style={{ color: T.tan, marginBottom: 16 }}>Account information is unavailable. Refresh to retry; confirm your balance with your property manager.</p>}
         {/* Stats */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '24px' }}>
           <StatCard label="Balance Due" color={balance > 0 ? T.terra : T.olive} delay={0}>
-            {!ledgerLoading && dataLoaded ? (
+            {!ledgerLoading && !ledgerError && dataLoaded ? (
               <AnimCounter
                 target={Math.round(balance)}
                 prefix="$"
@@ -177,7 +181,7 @@ export default function TenantDashboard() {
               background: T.oliveFaded, border: `1px solid ${T.oliveGlow}`,
             }}>
               <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: T.olive }} />
-              <span style={{ fontSize: '12px', color: T.olive, fontWeight: 500 }}>Active</span>
+              <span style={{ fontSize: '12px', color: T.olive, fontWeight: 500 }}>{dashboardError || ledgerError ? 'Unavailable' : dataLoaded && !ledgerLoading ? 'Active' : 'Loading'}</span>
             </div>
           </StatCard>
         </div>

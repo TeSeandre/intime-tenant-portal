@@ -21,7 +21,7 @@ function fmtDate(d) {
 export default function TenantDetail() {
   const { tenantId } = useParams()
   const { user } = useAuth()
-  const { charges, payments, balance, loading: ledgerLoading } = useLedger(tenantId)
+  const { charges, payments, balance, loading: ledgerLoading, error: ledgerError } = useLedger(tenantId)
   const [tenant, setTenant] = useState(null)
   const [unit, setUnit] = useState(null)
   const [lease, setLease] = useState(null)
@@ -105,7 +105,8 @@ export default function TenantDetail() {
         )}
 
         {/* Balance banner */}
-        {!ledgerLoading && (
+        {ledgerError && <p role="alert">Ledger unavailable. Refresh before relying on balances.</p>}
+        {!ledgerLoading && !ledgerError && (
           <div style={{
             borderRadius: '12px', padding: '16px 20px', marginBottom: '20px',
             background: balance > 0 ? T.terra : 'rgba(107,132,85,0.12)',

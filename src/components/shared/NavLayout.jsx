@@ -28,7 +28,7 @@ export default function NavLayout({ children }) {
   const navigate = useNavigate()
   const location = useLocation()
   const links = isAdmin ? adminLinks : tenantLinks
-  const visibleLinks = links.slice(0, 5)
+  const visibleLinks = links
 
   const tabRefs = useRef([])
   const [indicator, setIndicator] = useState({ left: 0, width: 0 })
@@ -50,7 +50,10 @@ export default function NavLayout({ children }) {
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: T.bg, fontFamily: font }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap');
-        .nav-mobile { display: flex; }
+        .nav-mobile { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+        .nav-mobile > div:not(:first-child) { flex: 0 0 auto !important; min-width: 84px; }
+        .nav-mobile a { min-height: 44px; display: grid !important; place-items: center; }
+        .main-content { min-width: 0; }
         .nav-sidebar { display: none; }
         .main-content { padding: 20px 16px 100px; }
         @media (min-width: 640px) {
@@ -91,7 +94,7 @@ export default function NavLayout({ children }) {
       </header>
 
       {/* Mobile bottom tab bar */}
-      <nav className="nav-mobile" style={{
+      <nav aria-label="Portal navigation" className="nav-mobile" style={{
         position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 50,
         background: T.bgCard, borderTop: `1px solid ${T.tanFaded}`,
         padding: '4px', gap: '2px',
@@ -112,7 +115,7 @@ export default function NavLayout({ children }) {
               to={link.to}
               style={({ isActive }) => ({
                 display: 'block', padding: '10px 4px', textAlign: 'center',
-                fontSize: '10px', letterSpacing: '0.5px', fontFamily: font,
+                fontSize: '12px', letterSpacing: '0.2px', fontFamily: font,
                 color: isActive ? T.tan : T.textDim,
                 fontWeight: isActive ? 500 : 400,
                 textDecoration: 'none', position: 'relative', zIndex: 1,

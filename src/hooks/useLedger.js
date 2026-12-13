@@ -18,6 +18,7 @@ export function useLedger(tenantId) {
 
     async function load() {
       setLoading(true)
+      setError(null)
       try {
         const [chargesRes, paymentsRes] = await Promise.all([
           supabase
@@ -38,7 +39,9 @@ export function useLedger(tenantId) {
         setCharges(chargesRes.data)
         setPayments(paymentsRes.data)
       } catch (err) {
-        setError(err.message)
+        setCharges([])
+        setPayments([])
+        setError(err.message || 'Ledger unavailable')
       } finally {
         setLoading(false)
       }
