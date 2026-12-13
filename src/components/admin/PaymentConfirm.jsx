@@ -25,6 +25,7 @@ export default function PaymentConfirm() {
   const [loading, setLoading] = useState(true)
   const [processing, setProcessing] = useState(null)
   const [filter, setFilter] = useState('pending')
+  const [operationError, setOperationError] = useState(null)
 
   async function load() {
     setLoading(true)
@@ -38,7 +39,7 @@ export default function PaymentConfirm() {
       if (error) throw error
       setPayments(data)
     } catch {
-      // non-fatal
+      setOperationError('Unable to load payments. Refresh and try again.')
     } finally {
       setLoading(false)
     }
@@ -47,26 +48,28 @@ export default function PaymentConfirm() {
   useEffect(() => { load() }, [filter])
 
   async function handleConfirm(paymentId) {
+    setOperationError(null)
     setProcessing(paymentId)
     try {
       const { error } = await confirmPayment(paymentId)
       if (error) throw error
       await load()
     } catch {
-      // surface inline
+      setOperationError('Payment status could not be verified. Refresh before retrying.')
     } finally {
       setProcessing(null)
     }
   }
 
   async function handleReject(paymentId) {
+    setOperationError(null)
     setProcessing(paymentId)
     try {
       const { error } = await rejectPayment(paymentId)
       if (error) throw error
       await load()
     } catch {
-      // surface inline
+      setOperationError('Payment status could not be verified. Refresh before retrying.')
     } finally {
       setProcessing(null)
     }
@@ -81,6 +84,7 @@ export default function PaymentConfirm() {
           Payments
         </h1>
 
+        {operationError && <p role="alert" style={{ color: T.tan }}>{operationError}</p>}
         {/* Filter tabs */}
         <div style={{
           display: 'flex', gap: '4px', marginBottom: '20px',

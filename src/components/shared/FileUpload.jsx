@@ -58,7 +58,10 @@ export default function FileUpload({ bucket = 'documents', pathPrefix = 'uploads
   return (
     <div className='flex flex-col gap-2'>
       <div
-        onClick={() => inputRef.current?.click()}
+        role="button" tabIndex={0}
+        aria-label="Upload photos"
+        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!uploading) inputRef.current?.click() } }}
+        onClick={() => { if (!uploading) inputRef.current?.click() }}
         onDragOver={e => { e.preventDefault(); setDragging(true) }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
