@@ -15,7 +15,7 @@ const inputStyle = {
 }
 
 export default function PaymentPanel() {
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
   const { balance, loading: ledgerLoading, error: ledgerError } = useLedger(user?.id)
   const [amount, setAmount] = useState('')
   const [referenceNote, setReferenceNote] = useState('')
@@ -24,6 +24,18 @@ export default function PaymentPanel() {
   const [error, setError] = useState(null)
   const [submittedAmount, setSubmittedAmount] = useState(null)
   const [paid, setPaid] = useState(false)
+  const [rentMonth, setRentMonth] = useState(() => {
+    const now = new Date()
+    return now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0')
+  })
+  const [copyStatus, setCopyStatus] = useState('')
+  const tenantName = (profile?.full_name || '').trim().replace(/[|\r\n]/g, ' ').replace(/\s+/g,' ')
+  const paymentMemo = 'RENT | ' + rentMonth + ' | ' + (tenantName || 'Your full lease name')
+  async function copyMemo() {
+    if (!tenantName || !/^\d{4}-\d{2}$/.test(rentMonth)) return
+    try { await navigator.clipboard.writeText(paymentMemo); setCopyStatus('Copied. Paste this into your Cash App payment note.') }
+    catch { setCopyStatus('Select and copy the note manually.') }
+  }
   const submitting = useRef(false)
 
   const fmt = n => `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: 2 })}`
@@ -102,13 +114,24 @@ export default function PaymentPanel() {
           <ol style={{ margin: 0, paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
             {[
               'Open Cash App and verify the recipient is In Time Hamilton ($HamiltonITRE).',
-              'Enter your rent amount and send the payment in Cash App.',
+              'Make sure your Cash App display name matches your full name on the lease. If someone else pays for you, contact your manager first.',
+              'Select the rent month below and copy the exact payment note into Cash App before sending.',
               'Return here and enter the amount and transaction reference or note.',
               'Your manager verifies receipt before crediting your rent ledger.',
             ].map((step, i) => (
               <li key={i} style={{ fontSize: '12px', color: T.textMid }}>{step}</li>
             ))}
           </ol>
+          <div style={{marginTop:16,background:T.bgAlt,border:'1px solid '+T.tanGhost,borderRadius:10,padding:14,display:'grid',gap:10}}>
+            <label htmlFor="rent-payment-month" style={{fontSize:13,color:T.textMid}}>Rent month being paid</label>
+            <input id="rent-payment-month" type="month" value={rentMonth} onChange={e=>{setRentMonth(e.target.value);setCopyStatus('')}} style={{...inputStyle,colorScheme:T.isDark?'dark':'light'}}/>
+            <label htmlFor="cashapp-rent-note" style={{fontSize:13,color:T.bright}}>Required Cash App payment note</label>
+            <input id="cashapp-rent-note" readOnly value={paymentMemo} onFocus={e=>e.target.select()} style={{...inputStyle,fontFamily:mono}}/>
+            <button type="button" onClick={copyMemo} disabled={!tenantName || !/^\d{4}-\d{2}$/.test(rentMonth)} style={{padding:12,borderRadius:8,border:'1px solid '+T.tanGhost,background:T.bgHover,color:T.bright,fontSize:14}}>Copy payment note</button>
+            <p role="status" style={{fontSize:12,color:T.textMid,lineHeight:1.5}}>{copyStatus || 'Use this exact note, including the separators. Choose the month the payment is for, not necessarily the current month.'}</p>
+            {!tenantName && <p role="alert" style={{fontSize:13,color:T.bright}}>Your lease name is unavailable. Contact your manager before paying.</p>}
+            <p style={{fontSize:12,color:T.textMid,lineHeight:1.5}}>For partial rent, use the same month and name. For deposits, fees or payments covering several months, contact your manager for instructions.</p>
+          </div>
           <a href="https://cash.app/$HamiltonITRE" target="_blank" rel="noopener noreferrer" style={{display:'block',marginTop:16,padding:'14px',textAlign:'center',borderRadius:10,background:T.terra,color:T.bg,fontSize:15,fontWeight:600,textDecoration:'none',boxShadow:`0 4px 16px ${T.terraGlow}`}}>Open Cash App</a>
           <p style={{fontFamily:mono,fontSize:14,color:T.bright,textAlign:'center',marginTop:10}}>$HamiltonITRE</p>
           <p style={{fontSize:13,color:T.textMid,lineHeight:1.6,marginTop:8}}>This opens Cash App in a separate tab. InTime does not collect or automatically verify funds. A payment notification is not proof of receipt.</p>
