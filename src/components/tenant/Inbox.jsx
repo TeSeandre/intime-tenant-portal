@@ -11,25 +11,20 @@ export default function Inbox() {
   const [adminId, setAdminId] = useState(null)
   const [threadId, setThreadId] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
 
   useEffect(() => {
     if (!user) return
     async function setup() {
       try {
-        const { data: admins } = await supabase
-          .from('profiles')
-          .select('id')
-          .eq('role', 'admin')
-          .limit(1)
-        if (!admins || admins.length === 0) return
-
-        const aid = admins[0].id
+        const { data: aid, error } = await supabase.rpc('intime_property_manager_id')
+        if (error || !aid) throw new Error('Property manager unavailable')
         setAdminId(aid)
 
         const [a, b] = [user.id, aid].sort()
         setThreadId(`${a}-${b}`)
       } catch {
-        // fail silently
+        setError(true)
       } finally {
         setLoading(false)
       }
@@ -58,7 +53,7 @@ export default function Inbox() {
           </div>
         ) : !threadId ? (
           <p style={{ fontSize: '13px', color: T.textDim }}>
-            No property manager found. Check back later.
+            {error ? 'Unable to connect to your property manager. Refresh and try again.' : 'No property manager found. Check back later.'}
           </p>
         ) : (
           <div style={{

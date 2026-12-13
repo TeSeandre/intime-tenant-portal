@@ -35,7 +35,7 @@ export default function FileUpload({ bucket = 'documents', pathPrefix = 'uploads
       const safePrefix = pathPrefix === 'maintenance/photos' ? `maintenance/${user.id}/photos` : pathPrefix
       const urls = []
       for (const file of Array.from(files)) {
-        const ext = file.name.split('.').pop()
+        const ext = ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'})[file.type]
         const path = `${safePrefix}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
         const { error: uploadErr } = await supabase.storage
           .from(bucket)

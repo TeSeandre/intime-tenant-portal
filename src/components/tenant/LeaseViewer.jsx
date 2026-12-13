@@ -192,7 +192,7 @@ export default function LeaseViewer() {
                   View PDF
                 </DocumentLink>
               )}
-              {!isSigned && lease.pdf_url && (
+              {!isSigned && lease.pdf_url && false && (
                 <button onClick={() => setShowPad(!showPad)} style={{
                   fontSize: '11px', letterSpacing: '0.5px', color: T.terra,
                   padding: '6px 12px', borderRadius: '6px', background: T.terraFaded,
@@ -205,6 +205,7 @@ export default function LeaseViewer() {
               )}
             </div>
 
+            {!isSigned && lease.pdf_url && <p style={{color:T.textMid,fontSize:13,lineHeight:1.5}}>Contact your property manager to arrange secure signing. You can still view your lease above.</p>}
             {/* Signature pad */}
             {showPad && !isSigned && (
               <div>

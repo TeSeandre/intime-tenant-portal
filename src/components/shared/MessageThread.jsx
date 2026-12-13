@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
+import T from '../../lib/theme'
 
 export default function MessageThread({ recipientId }) {
   const { user } = useAuth()
@@ -51,15 +52,15 @@ export default function MessageThread({ recipientId }) {
     } catch {setError('Delivery could not be verified. Refresh before resending to avoid duplicates.')}
     finally {lock.current=false;setSending(false)}
   }
-  return <div className="flex flex-col h-full min-h-72 bg-white text-brand-charcoal">
+  return <div className="flex flex-col h-full min-h-72" style={{background:T.bgCard,color:T.bright}}>
     <div className="flex items-center justify-between p-3 border-b"><span className="text-sm">Recent messages</span><button type="button" onClick={load} className="p-2 text-sm" disabled={loading}>Refresh</button></div>
     {error&&<p role="alert" className="p-3 text-red-700 text-sm">{error}</p>}
     <div role="log" aria-live="polite" className="flex-1 overflow-y-auto flex flex-col gap-3 p-4">
       {loading&&!messages.length&&<p role="status">Loading messages…</p>}
       {!loading&&!error&&!messages.length&&<p className="text-sm">No messages yet.</p>}
-      {messages.map(m=><div key={m.id} className={`flex ${m.sender_id===uid?'justify-end':'justify-start'}`}><div className={`max-w-xs break-words px-4 py-3 rounded-2xl text-sm ${m.sender_id===uid?'bg-brand-terra text-white':'bg-gray-100'}`}><p className="whitespace-pre-wrap">{m.body}</p><p className="text-xs mt-1">{new Date(m.created_at).toLocaleString()}</p></div></div>)}
+      {messages.map(m=><div key={m.id} className={`flex ${m.sender_id===uid?'justify-end':'justify-start'}`}><div className="max-w-xs break-words px-4 py-3 rounded-2xl text-sm" style={{background:m.sender_id===uid?T.terraFaded:T.bgHover,color:T.bright,border:`1px solid ${m.sender_id===uid?T.terraGlow:T.tanGhost}`}}><p className="whitespace-pre-wrap">{m.body}</p><p className="text-xs mt-1">{new Date(m.created_at).toLocaleString()}</p></div></div>)}
       <div ref={bottom}/>
     </div>
-    <form onSubmit={send} className="border-t border-gray-200 p-3 flex gap-2"><label className="sr-only" htmlFor="portal-message">Message</label><textarea id="portal-message" value={body} onChange={e=>setBody(e.target.value)} maxLength={4000} rows={2} placeholder="Type a message…" className="flex-1 min-w-0 border rounded-lg p-3 text-sm"/><button type="submit" disabled={sending||loading||!body.trim()} className="px-4 bg-brand-terra text-white rounded-lg disabled:opacity-50">{sending?'Sending…':'Send'}</button></form>
+    <form onSubmit={send} className="border-t border-gray-200 p-3 flex gap-2"><label className="sr-only" htmlFor="portal-message">Message</label><textarea id="portal-message" value={body} onChange={e=>setBody(e.target.value)} maxLength={4000} rows={2} placeholder="Type a message…" className="flex-1 min-w-0 border rounded-lg p-3 text-sm" style={{background:T.bgAlt,color:T.bright,borderColor:T.tanGhost}}/><button type="submit" disabled={sending||loading||!body.trim()} className="px-4 bg-brand-terra text-white rounded-lg disabled:opacity-50">{sending?'Sending…':'Send'}</button></form>
   </div>
 }
