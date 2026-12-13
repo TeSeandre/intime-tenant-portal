@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useRef, useState } from 'react'
 import NavLayout from '../shared/NavLayout'
 import { useAuth } from '../../hooks/useAuth'
 import { useLedger } from '../../hooks/useLedger'
-import { submitZellePayment } from '../../lib/payments'
+import { submitCashAppPayment } from '../../lib/payments'
 import T from '../../lib/theme'
 const font = "'DM Sans', 'Avenir', sans-serif"
 const mono = "'DM Mono', 'SF Mono', monospace"
@@ -23,10 +23,13 @@ export default function PaymentPanel() {
   const [btnState, setBtnState] = useState('idle') // idle | processing | success
   const [error, setError] = useState(null)
   const [submittedAmount, setSubmittedAmount] = useState(null)
+  const [paid, setPaid] = useState(false)
+  const submitting = useRef(false)
 
   const fmt = n => `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: 2 })}`
 
   async function handleSubmit() {
+    if (submitting.current || !paid) return
     if (!/^\d+(?:\.\d{1,2})?$/.test(amount) || Number(amount) <= 0) {
       setError('Enter a valid payment amount.')
       return
@@ -35,10 +38,11 @@ export default function PaymentPanel() {
       setError('Amount exceeds maximum. Contact your property manager for large payments.')
       return
     }
+    submitting.current = true
     setError(null)
     setBtnState('processing')
     try {
-      const { error: payErr } = await submitZellePayment({
+      const { error: payErr } = await submitCashAppPayment({
         amount: Number(amount),
         dueDate: dueDate || null,
         referenceNote: referenceNote.trim() || null,
@@ -50,9 +54,9 @@ export default function PaymentPanel() {
       setReferenceNote('')
       setDueDate('')
     } catch (err) {
-      setError(err.message ?? 'Submission failed. Try again.')
+      setError('Submission could not be verified. Check payment history before retrying; do not send money again.')
       setBtnState('idle')
-    }
+    } finally { submitting.current = false }
   }
 
   const btnBg = btnState === 'success' ? T.olive : btnState === 'processing' ? T.bgHover : T.terra
@@ -86,25 +90,28 @@ export default function PaymentPanel() {
         </div>
 
         {ledgerError && <p role="alert" style={{ color: T.tan }}>Balance unavailable. Confirm the amount with your manager before submitting.</p>}
-        {/* Zelle instructions */}
+        {/* Cash App instructions */}
         <div style={{
           background: T.bgCard, borderRadius: '10px', padding: '14px 16px',
           border: `1px solid ${T.tanFaded}`, marginBottom: '20px',
           borderLeft: `3px solid ${T.terra}`,
         }}>
           <p style={{ fontSize: '12px', fontWeight: 500, color: T.terra, marginBottom: '8px', letterSpacing: '0.3px' }}>
-            How to pay with Zelle
+            How to pay with Cash App
           </p>
           <ol style={{ margin: 0, paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
             {[
-              'Open your bank app and send payment via Zelle.',
-              'Note your Zelle confirmation number.',
-              'Enter the amount and confirmation below.',
-              'Your manager will confirm the payment.',
+              'Open Cash App and verify the recipient is In Time Hamilton ($HamiltonITRE).',
+              'Enter your rent amount and send the payment in Cash App.',
+              'Return here and enter the amount and transaction reference or note.',
+              'Your manager verifies receipt before crediting your rent ledger.',
             ].map((step, i) => (
               <li key={i} style={{ fontSize: '12px', color: T.textMid }}>{step}</li>
             ))}
           </ol>
+          <a href="https://cash.app/$HamiltonITRE" target="_blank" rel="noopener noreferrer" style={{display:'block',marginTop:16,padding:'14px',textAlign:'center',borderRadius:10,background:T.terra,color:T.bg,fontSize:15,fontWeight:600,textDecoration:'none',boxShadow:`0 4px 16px ${T.terraGlow}`}}>Open Cash App</a>
+          <p style={{fontFamily:mono,fontSize:14,color:T.bright,textAlign:'center',marginTop:10}}>$HamiltonITRE</p>
+          <p style={{fontSize:13,color:T.textMid,lineHeight:1.6,marginTop:8}}>This opens Cash App in a separate tab. InTime does not collect or automatically verify funds. A payment notification is not proof of receipt.</p>
         </div>
 
         {error && (
@@ -151,22 +158,26 @@ export default function PaymentPanel() {
 
           <div>
             <label htmlFor="payment-referenceNote" style={{ fontSize: '11px', letterSpacing: '1px', color: T.textDim, textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
-              Zelle Confirmation / Note
+              Cash App transaction reference / note (optional)
             </label>
             <textarea id="payment-referenceNote"
               rows={2} value={referenceNote}
               onChange={e => setReferenceNote(e.target.value)}
-              placeholder='Paste your Zelle confirmation number or note'
+              placeholder='Enter a transaction reference or note'
               style={{ ...inputStyle, resize: 'none' }}
               onFocus={e => e.target.style.borderColor = T.terra}
               onBlur={e => e.target.style.borderColor = T.tanFaded}
             />
           </div>
 
+          <label style={{display:'flex',alignItems:'center',gap:10,fontSize:14,color:T.bright,lineHeight:1.5}}>
+            <input type="checkbox" checked={paid} onChange={e=>setPaid(e.target.checked)} disabled={btnState!=='idle'} style={{width:20,flexShrink:0,accentColor:T.terra}}/>
+            I have already sent this payment through Cash App.
+          </label>
           {/* Animated submit button */}
           <button
             onClick={btnState === 'idle' ? handleSubmit : undefined}
-            disabled={btnState !== 'idle'}
+            disabled={btnState !== 'idle' || !paid}
             style={{
               padding: '14px', borderRadius: '10px', border: 'none',
               fontFamily: font, fontSize: '13px', fontWeight: 500,
@@ -186,7 +197,7 @@ export default function PaymentPanel() {
               }} />
             )}
             <span style={{ position: 'relative', zIndex: 1 }}>
-              {btnState === 'idle' && 'Submit Payment Notification'}
+              {btnState === 'idle' && 'Report Cash App Payment'}
               {btnState === 'processing' && 'Processing...'}
               {btnState === 'success' && '✓ Submitted for Review'}
             </span>
@@ -202,12 +213,12 @@ export default function PaymentPanel() {
           transition: 'all 600ms cubic-bezier(0.34,1.56,0.64,1) 200ms',
           padding: btnState === 'success' ? '16px' : '0 16px',
         }}>
-          <div style={{ fontSize: '9px', letterSpacing: '2px', color: T.textDim, textTransform: 'uppercase', marginBottom: '12px' }}>
-            Submission Receipt
+          <div role="status" style={{ fontSize: '12px', letterSpacing: '1px', color: T.textDim, textTransform: 'uppercase', marginBottom: '12px' }}>
+            Payment Notification
           </div>
           {[
             ['Amount', submittedAmount ? fmt(submittedAmount) : '—'],
-            ['Method', 'Zelle'],
+            ['Method', 'Cash App'],
             ['Status', 'Pending Manager Review'],
           ].map(([label, val], i) => (
             <div key={label} style={{

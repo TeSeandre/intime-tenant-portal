@@ -140,7 +140,7 @@ export default function PaymentConfirm() {
                         {p.tenants?.email}
                       </p>
                       <p style={{ fontSize: '11px', color: T.textDim, marginTop: '3px' }}>
-                        Due: {fmtDate(p.due_date)} · Submitted: {fmtDate(p.created_at)}
+                        {p.method === 'cashapp' ? 'Cash App' : p.method === 'zelle' ? 'Zelle' : p.method || 'Other'} · Due: {fmtDate(p.due_date)} · Submitted: {fmtDate(p.created_at)}
                       </p>
                       {p.reference_note && (
                         <p style={{
@@ -165,7 +165,7 @@ export default function PaymentConfirm() {
                   {p.status === 'pending' && (
                     <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
                       <button
-                        onClick={() => handleConfirm(p.id)}
+                        onClick={() => { if (window.confirm('Confirm that you have independently verified receipt of this payment?')) handleConfirm(p.id) }}
                         disabled={busy}
                         style={{
                           flex: 1, padding: '9px', borderRadius: '8px', border: 'none',

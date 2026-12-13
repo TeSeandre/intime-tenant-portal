@@ -1,16 +1,16 @@
 import { supabase } from './supabase'
 
-export async function submitZellePayment({ amount, dueDate, referenceNote }) {
+export async function submitCashAppPayment({ amount, dueDate, referenceNote }) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('Not authenticated')
   return supabase.from('payments').insert({
     tenant_id: user.id,
     amount,
     due_date: dueDate,
-    method: 'zelle',
+    method: 'cashapp',
     status: 'pending',
     reference_note: referenceNote,
-  })
+  }).select('id').single()
 }
 
 export async function confirmPayment(paymentId) {

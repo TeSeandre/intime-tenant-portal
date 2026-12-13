@@ -100,7 +100,7 @@ export default function PaymentHistory() {
                         {fmt(p.amount)}
                       </p>
                       <p style={{ fontSize: '11px', color: T.textDim, marginTop: '3px' }}>
-                        Due: {fmtDate(p.due_date)} · Paid: {fmtDate(p.paid_date)}
+                        {p.method === 'cashapp' ? 'Cash App' : p.method === 'zelle' ? 'Zelle' : p.method || 'Other'} · Due: {fmtDate(p.due_date)} · Paid: {fmtDate(p.paid_date)}
                       </p>
                       {p.reference_note && (
                         <p style={{ fontSize: '11px', color: T.textMid, marginTop: '3px' }}>
