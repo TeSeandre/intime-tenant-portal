@@ -72,12 +72,13 @@ export default function LoginPage() {
     setSubmitting(true)
     try {
       const data = await signIn(email, password)
-      const { data: profile } = await supabase
+      const { data: profile, error: profileErr } = await supabase
         .from('profiles')
         .select('role')
         .eq('id', data.user.id)
         .single()
-      navigate(profile?.role === 'admin' ? '/admin/dashboard' : '/tenant/dashboard')
+      if (profileErr || !['admin', 'tenant'].includes(profile?.role)) throw new Error('Your account profile is unavailable. Please try again or contact your property manager.')
+      navigate(profile.role === 'admin' ? '/admin/dashboard' : '/tenant/dashboard')
     } catch (err) {
       setError(err.message ?? 'Login failed. Check your credentials.')
     } finally {
@@ -96,12 +97,13 @@ export default function LoginPage() {
       const { error: updateErr } = await supabase.auth.updateUser({ password: newPassword })
       if (updateErr) throw updateErr
       const { data: { user } } = await supabase.auth.getUser()
-      const { data: profile } = await supabase
+      const { data: profile, error: profileErr } = await supabase
         .from('profiles')
         .select('role')
         .eq('id', user.id)
         .single()
-      navigate(profile?.role === 'admin' ? '/admin/dashboard' : '/tenant/dashboard')
+      if (profileErr || !['admin', 'tenant'].includes(profile?.role)) throw new Error('Your account profile is unavailable. Please try again or contact your property manager.')
+      navigate(profile.role === 'admin' ? '/admin/dashboard' : '/tenant/dashboard')
     } catch (err) {
       setError(err.message ?? 'Failed to set password.')
     } finally {

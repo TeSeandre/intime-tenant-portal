@@ -30,10 +30,13 @@ export default function FileUpload({ bucket = 'documents', pathPrefix = 'uploads
     }
     setUploading(true)
     try {
+      const { data: { user }, error: authError } = await supabase.auth.getUser()
+      if (authError || !user) throw new Error('Please sign in again')
+      const safePrefix = pathPrefix === 'maintenance/photos' ? `maintenance/${user.id}/photos` : pathPrefix
       const urls = []
       for (const file of Array.from(files)) {
         const ext = file.name.split('.').pop()
-        const path = `${pathPrefix}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
+        const path = `${safePrefix}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
         const { error: uploadErr } = await supabase.storage
           .from(bucket)
           .upload(path, file, { contentType: file.type, upsert: false })
@@ -58,7 +61,9 @@ export default function FileUpload({ bucket = 'documents', pathPrefix = 'uploads
   return (
     <div className='flex flex-col gap-2'>
       <div
-        onClick={() => inputRef.current?.click()}
+        role="button" tabIndex={0}
+        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!uploading) inputRef.current?.click() } }}
+        onClick={() => { if (!uploading) inputRef.current?.click() }}
         onDragOver={e => { e.preventDefault(); setDragging(true) }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}

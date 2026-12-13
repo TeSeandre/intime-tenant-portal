@@ -24,7 +24,7 @@ function HouseSVG({ phase }) {
   })
 
   return (
-    <svg viewBox="0 0 260 230" width="200" height="178" style={{ overflow: 'visible' }}>
+    <svg aria-hidden="true" viewBox="0 0 260 230" width="200" height="178" style={{ overflow: 'visible' }}>
       {[0,1,2,3,4,5,6,7].map(i => (
         <line key={`h${i}`} x1="20" y1={40+i*22} x2="240" y2={40+i*22} stroke={T.tanFaded} strokeWidth="0.5" />
       ))}
@@ -71,10 +71,11 @@ const phaseLabels = [
   'Adding details...', 'Final touches...', 'Almost there...',
 ]
 
-export default function HouseSpinner({ message }) {
-  const [phase, setPhase] = useState(0)
+export default function HouseSpinner({ message, compact = false }) {
+  const [phase, setPhase] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? TOTAL_PHASES : 0)
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const interval = setInterval(() => {
       setPhase(p => p >= TOTAL_PHASES ? 0 : p + 1)
     }, PHASE_DURATION)
@@ -84,8 +85,8 @@ export default function HouseSpinner({ message }) {
   const progress = (phase / TOTAL_PHASES) * 100
 
   return (
-    <div style={{
-      minHeight: '100vh', background: T.bg, display: 'flex', flexDirection: 'column',
+    <div role="status" aria-label={message || 'Loading your account'} style={{
+      minHeight: compact ? '260px' : '100vh', background: T.bg, display: 'flex', flexDirection: 'column',
       alignItems: 'center', justifyContent: 'center', gap: '28px', fontFamily: font,
     }}>
       <div style={{ fontSize: '10px', letterSpacing: '4px', color: T.textDim, textTransform: 'uppercase' }}>

@@ -1,3 +1,4 @@
+import DocumentLink from '../shared/DocumentLink'
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import NavLayout from '../shared/NavLayout'
@@ -21,7 +22,7 @@ function fmtDate(d) {
 export default function TenantDetail() {
   const { tenantId } = useParams()
   const { user } = useAuth()
-  const { charges, payments, balance, loading: ledgerLoading } = useLedger(tenantId)
+  const { charges, payments, balance, loading: ledgerLoading, error: ledgerError } = useLedger(tenantId)
   const [tenant, setTenant] = useState(null)
   const [unit, setUnit] = useState(null)
   const [lease, setLease] = useState(null)
@@ -105,7 +106,8 @@ export default function TenantDetail() {
         )}
 
         {/* Balance banner */}
-        {!ledgerLoading && (
+        {ledgerError && <p role="alert">Ledger unavailable. Refresh before relying on balances.</p>}
+        {!ledgerLoading && !ledgerError && (
           <div style={{
             borderRadius: '12px', padding: '16px 20px', marginBottom: '20px',
             background: balance > 0 ? T.terra : 'rgba(107,132,85,0.12)',
@@ -237,14 +239,14 @@ export default function TenantDetail() {
                   </span>
                 </div>
                 {lease.pdf_url && (
-                  <a
-                    href={lease.pdf_url}
+                  <DocumentLink
+                    documentUrl={lease.pdf_url}
                     target='_blank'
                     rel='noreferrer'
                     style={{ fontSize: '12px', color: T.terra, textDecoration: 'none', letterSpacing: '0.3px' }}
                   >
                     View Lease PDF →
-                  </a>
+                  </DocumentLink>
                 )}
               </div>
             )}

@@ -1,4 +1,6 @@
+import DocumentLink from '../shared/DocumentLink'
 import { useEffect, useState } from 'react'
+import HouseSpinner from '../shared/HouseSpinner'
 import NavLayout from '../shared/NavLayout'
 import SignaturePad from '../shared/SignaturePad'
 import { useAuth } from '../../hooks/useAuth'
@@ -59,6 +61,7 @@ export default function LeaseViewer() {
         .from('leases')
         .update({ pdf_url: signedUrl, signed_at: signedAt.toISOString(), signature_data: sigDataUrl })
         .eq('id', lease.id)
+        .select('id').single()
       if (updateErr) throw updateErr
       setLease(prev => ({ ...prev, pdf_url: signedUrl, signed_at: signedAt.toISOString() }))
       setShowPad(false)
@@ -71,18 +74,7 @@ export default function LeaseViewer() {
   }
 
   if (loading) {
-    return (
-      <NavLayout>
-        <div style={{ display: 'flex', justifyContent: 'center', padding: '64px' }}>
-          <div style={{
-            width: '28px', height: '28px', borderRadius: '50%',
-            border: `2px solid ${T.terra}`, borderTopColor: 'transparent',
-            animation: 'spin 0.8s linear infinite',
-          }} />
-          <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-        </div>
-      </NavLayout>
-    )
+    return <NavLayout><HouseSpinner compact message="Loading your records" /></NavLayout>
   }
 
   const progress = lease ? leaseProgress(lease.start_date, lease.end_date) : 0
@@ -183,28 +175,28 @@ export default function LeaseViewer() {
             {/* Hover actions */}
             <div style={{
               display: 'flex', gap: '10px', flexWrap: 'wrap',
-              maxHeight: hovered ? '50px' : '0',
-              opacity: hovered ? 1 : 0,
+              maxHeight: 'none',
+              opacity: 1,
               transition: 'all 400ms cubic-bezier(0.34,1.56,0.64,1)',
               overflow: 'hidden',
             }}>
               {lease.pdf_url && (
-                <a href={lease.pdf_url} target='_blank' rel='noreferrer' style={{
+                <DocumentLink documentUrl={lease.pdf_url} target='_blank' rel='noreferrer' style={{
                   fontSize: '11px', letterSpacing: '0.5px', color: T.terra,
                   padding: '6px 12px', borderRadius: '6px', background: T.terraFaded,
                   border: `1px solid ${T.terraGlow}`, textDecoration: 'none',
-                  transform: hovered ? 'translateY(0)' : 'translateY(8px)',
+                  transform: 'translateY(0)',
                   transition: 'all 300ms ease 0ms',
                 }}>
                   View PDF
-                </a>
+                </DocumentLink>
               )}
               {!isSigned && lease.pdf_url && (
                 <button onClick={() => setShowPad(!showPad)} style={{
                   fontSize: '11px', letterSpacing: '0.5px', color: T.terra,
                   padding: '6px 12px', borderRadius: '6px', background: T.terraFaded,
                   border: `1px solid ${T.terraGlow}`, cursor: 'pointer', fontFamily: font,
-                  transform: hovered ? 'translateY(0)' : 'translateY(8px)',
+                  transform: 'translateY(0)',
                   transition: 'all 300ms ease 80ms',
                 }}>
                   {showPad ? 'Cancel' : 'Sign Lease'}

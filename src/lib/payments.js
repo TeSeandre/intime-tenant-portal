@@ -26,6 +26,7 @@ export async function confirmPayment(paymentId) {
     })
     .eq('id', paymentId)
     .eq('status', 'pending')
+    .select('id').single()
 }
 
 export async function rejectPayment(paymentId) {
@@ -40,6 +41,7 @@ export async function rejectPayment(paymentId) {
     })
     .eq('id', paymentId)
     .eq('status', 'pending')
+    .select('id').single()
 }
 
 // ─── Future Stripe ACH stub ──────────────────────────────────────────────────

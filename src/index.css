@@ -14,3 +14,19 @@
     @apply min-h-screen;
   }
 }
+
+/* Portal refinements: preserve original palette, SVG house and transition code. */
+.portal-skip { position: fixed; z-index: 100; top: 8px; left: 8px; padding: 12px 16px; background: #F5EDE3; color: #30291F; transform: translateY(-160%); border-radius: 8px; }
+.portal-skip:focus { transform: translateY(0); }
+.portal-shell button, .portal-shell input, .portal-shell select, .portal-shell textarea { min-height: 44px; }
+.portal-shell input, .portal-shell select, .portal-shell textarea { font-size: 16px !important; }
+.portal-shell .main-content { min-width: 0; }
+.portal-recovery { min-height: 100vh; display: grid; place-items: center; background: #1A1612; color: #E6D3B9; padding: 24px; }
+.portal-recovery > div { width: min(100%, 440px); background: #211C17; border: 1px solid #6B5944; border-radius: 16px; padding: 24px; }
+.portal-recovery h1 { font-size: 24px; margin: 0 0 12px; }
+.portal-recovery p { line-height: 1.6; margin: 0 0 16px; }
+.portal-recovery button { padding: 12px 16px; margin: 8px 8px 0 0; background: #C4A882; color: #211C17; border-radius: 8px; }
+.portal-recovery button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

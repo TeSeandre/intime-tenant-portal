@@ -7,32 +7,37 @@ import { supabase } from '../../lib/supabase'
 import T from '../../lib/theme'
 const font = "'DM Sans', 'Avenir', sans-serif"
 const mono = "'DM Mono', 'SF Mono', monospace"
+const skipAnimation = () => !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-function AnimCounter({ target, prefix = '', suffix = '', duration = 1400, color }) {
+function AnimCounter({ target, prefix = '', suffix = '', duration = 1400, color, decimals = 0 }) {
+  const [reduced] = useState(skipAnimation)
   const [val, setVal] = useState(0)
-  const [started, setStarted] = useState(false)
+  const [started, setStarted] = useState(reduced)
   const ref = useRef(null)
 
   useEffect(() => {
+    if (reduced) return
     const obs = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) { setStarted(true); obs.disconnect() }
     }, { threshold: 0.3 })
     if (ref.current) obs.observe(ref.current)
     return () => obs.disconnect()
-  }, [])
+  }, [reduced])
 
   useEffect(() => {
-    if (!started || target === null || target === undefined) return
+    if (reduced || !started || target === null || target === undefined) return
     const start = Date.now()
+    let frame
     const tick = () => {
       const elapsed = Date.now() - start
       const progress = Math.min(elapsed / duration, 1)
       const eased = 1 - Math.pow(1 - progress, 3)
-      setVal(Math.round(eased * target))
-      if (progress < 1) requestAnimationFrame(tick)
+      setVal(eased * target)
+      if (progress < 1) frame = requestAnimationFrame(tick)
     }
-    requestAnimationFrame(tick)
-  }, [started, target, duration])
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [reduced, started, target, duration])
 
   return (
     <div ref={ref} style={{
@@ -42,22 +47,23 @@ function AnimCounter({ target, prefix = '', suffix = '', duration = 1400, color 
       transform: started ? 'translateY(0)' : 'translateY(10px)',
       transition: 'opacity 500ms ease, transform 500ms ease',
     }}>
-      {prefix}{val.toLocaleString()}{suffix}
+      {prefix}{(reduced ? Number(target) || 0 : val).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}{suffix}
     </div>
   )
 }
 
 function StatCard({ label, sub, color, children, delay = 0 }) {
-  const [visible, setVisible] = useState(false)
+  const [visible, setVisible] = useState(skipAnimation)
   const ref = useRef(null)
 
   useEffect(() => {
+    if (visible) return
     const obs = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) { setVisible(true); obs.disconnect() }
     }, { threshold: 0.2 })
     if (ref.current) obs.observe(ref.current)
     return () => obs.disconnect()
-  }, [])
+  }, [visible])
 
   return (
     <div ref={ref} style={{
@@ -79,11 +85,12 @@ function StatCard({ label, sub, color, children, delay = 0 }) {
 
 export default function TenantDashboard() {
   const { user, profile } = useAuth()
-  const { balance, loading: ledgerLoading } = useLedger(user?.id)
+  const { balance, loading: ledgerLoading, error: ledgerError } = useLedger(user?.id)
   const [unit, setUnit] = useState(null)
   const [announcements, setAnnouncements] = useState([])
   const [openTickets, setOpenTickets] = useState(0)
   const [dataLoaded, setDataLoaded] = useState(false)
+  const [dashboardError, setDashboardError] = useState(false)
 
   useEffect(() => {
     if (!user) return
@@ -106,12 +113,14 @@ export default function TenantDashboard() {
             .eq('tenant_id', user.id)
             .in('status', ['open', 'in_progress']),
         ])
+        if (tenantRes.error || announcementsRes.error || maintenanceRes.error) throw new Error('Dashboard unavailable')
         if (tenantRes.data?.units) setUnit(tenantRes.data.units)
         if (announcementsRes.data) setAnnouncements(announcementsRes.data)
         if (maintenanceRes.count != null) setOpenTickets(maintenanceRes.count)
         setDataLoaded(true)
       } catch {
-        setDataLoaded(true)
+        setDashboardError(true)
+        setDataLoaded(false)
       }
     }
     load()
@@ -134,12 +143,13 @@ export default function TenantDashboard() {
           )}
         </div>
 
+        {(ledgerError || dashboardError) && <p role="alert" style={{ color: T.tan, marginBottom: 16 }}>Some account information is unavailable. Refresh to retry; do not rely on missing balances.</p>}
         {/* Stats */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '24px' }}>
           <StatCard label="Balance Due" color={balance > 0 ? T.terra : T.olive} delay={0}>
-            {!ledgerLoading && dataLoaded ? (
+            {!ledgerLoading && !ledgerError && dataLoaded ? (
               <AnimCounter
-                target={Math.round(balance)}
+                target={balance} decimals={2}
                 prefix="$"
                 color={balance > 0 ? T.terra : T.olive}
                 duration={1200}
@@ -152,7 +162,7 @@ export default function TenantDashboard() {
           <StatCard label="Monthly Rent" sub="per month" delay={80}>
             {unit ? (
               <AnimCounter
-                target={Math.round(unit.rent_amount)}
+                target={Number(unit.rent_amount)} decimals={2}
                 prefix="$"
                 color={T.tan}
                 duration={1300}
@@ -177,7 +187,7 @@ export default function TenantDashboard() {
               background: T.oliveFaded, border: `1px solid ${T.oliveGlow}`,
             }}>
               <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: T.olive }} />
-              <span style={{ fontSize: '12px', color: T.olive, fontWeight: 500 }}>Active</span>
+              <span style={{ fontSize: '12px', color: T.olive, fontWeight: 500 }}>{dashboardError || ledgerError ? 'Unavailable' : dataLoaded && !ledgerLoading ? 'Active' : 'Loading'}</span>
             </div>
           </StatCard>
         </div>

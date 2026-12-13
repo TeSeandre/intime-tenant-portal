@@ -34,8 +34,8 @@ const THEMES = {
     oliveGlow: "rgba(107,132,85,0.18)",
     oliveFaded: "rgba(107,132,85,0.10)",
 
-    textDim: "rgba(196,168,130,0.35)",
-    textMid: "rgba(196,168,130,0.6)",
+    textDim: "rgba(196,168,130,0.85)",
+    textMid: "rgba(196,168,130,0.85)",
     textMuted: "rgba(196,168,130,0.4)",
     textSoft: "rgba(196,168,130,0.6)",
     dim: "rgba(196,168,130,0.3)",
@@ -119,9 +119,8 @@ const THEMES = {
 const THEME_ORDER = ['warmEarth', 'deepForest', 'desertClay']
 
 // UTC days since epoch mod 3 → picks the day's theme automatically
-const dayIndex = Math.floor(Date.now() / (1000 * 60 * 60 * 24)) % 3
 
-export const currentThemeKey = THEME_ORDER[dayIndex]
+export const currentThemeKey = 'warmEarth'
 export const T = THEMES[currentThemeKey]
 export { THEMES, THEME_ORDER }
 export default T
