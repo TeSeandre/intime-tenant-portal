@@ -86,7 +86,7 @@ function StatCard({ label, sub, children, delay = 0 }) {
 
 export default function TenantDashboard() {
   const { user, profile } = useAuth()
-  const { balance, loading: ledgerLoading, error: ledgerError } = useLedger(user?.id)
+  const { charges, balance, loading: ledgerLoading, error: ledgerError } = useLedger(user?.id)
   const [unit, setUnit] = useState(null)
   const [announcements, setAnnouncements] = useState([])
   const [openTickets, setOpenTickets] = useState(0)
@@ -147,7 +147,7 @@ export default function TenantDashboard() {
         {/* Stats */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '24px' }}>
           <StatCard label="Balance Due" color={balance > 0 ? T.terra : T.olive} delay={0}>
-            {!ledgerLoading && !ledgerError && dataLoaded ? (
+            {!ledgerLoading && !ledgerError && dataLoaded && charges.length>0 ? (
               <AnimCounter
                 target={balance} decimals={2}
                 prefix="$"

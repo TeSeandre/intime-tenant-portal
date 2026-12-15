@@ -112,7 +112,7 @@ export default function PaymentPanel() {
             Balance Due
           </div>
           <div style={{ fontSize: '36px', fontWeight: 300, color: balance > 0 ? T.terra : T.tan, fontFamily: mono }}>
-            {ledgerLoading || ledgerError ? '—' : fmt(balance)}
+            {ledgerLoading || ledgerError ? '—' : charges.length ? fmt(balance) : 'Not established'}
           </div>
         </div>
 

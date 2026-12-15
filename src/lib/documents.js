@@ -22,3 +22,27 @@ export async function downloadDocument(locator) {
   if (error || !data) throw new Error('Document could not be downloaded')
   return data.arrayBuffer()
 }
+
+// Only fetch the binary when a signed-in reader explicitly opens a document.
+export async function openLeaseDocument(locator) {
+  if (!locator.startsWith('lease-document:')) {
+    window.location.assign(await privateDocumentUrl(locator))
+    return
+  }
+  const match = /^lease-document:([0-9a-f-]{36}):([a-f0-9]{64})$/.exec(locator)
+  if (!match) throw Error('Invalid lease document')
+  const [,leaseId,expected] = match
+  const {data,error} = await supabase.from('lease_documents')
+    .select('part,content_base64').eq('lease_id',leaseId).order('part')
+  if (error || !data?.length || data.some((p,i)=>p.part!==i)) throw Error('Incomplete document')
+  const bytes = Uint8Array.from(atob(data.map(p=>p.content_base64).join('')),c=>c.charCodeAt(0))
+  const digest = await crypto.subtle.digest('SHA-256',bytes)
+  const actual = Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')
+  if (expected!==actual) throw Error('Document integrity check failed')
+  const url = URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}))
+  const link = document.createElement('a')
+  link.download='Signed-lease.pdf'
+  link.href=url
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(url),60000)
+}

@@ -1,3 +1,4 @@
+import ReceiptHistory from '../shared/ReceiptHistory'
 import SignedLeaseUpload from './SignedLeaseUpload'
 import ReportedFee from '../shared/ReportedFee'
 import DocumentLink from '../shared/DocumentLink'
@@ -125,7 +126,7 @@ export default function TenantDetail() {
               fontSize: '28px', fontWeight: 300, fontFamily: mono,
               color: balance > 0 ? '#fff' : '#6B8455', margin: '4px 0 0',
             }}>
-              {fmt(balance)}
+              {charges.length ? fmt(balance) : 'Not established'}
             </p>
           </div>
         )}
@@ -157,6 +158,7 @@ export default function TenantDetail() {
         {/* Ledger tab */}
         {tab === 'ledger' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <ReceiptHistory tenantId={tenantId} />
             <div style={{ fontSize: '9px', letterSpacing: '2px', color: T.textDim, textTransform: 'uppercase', marginBottom: '4px' }}>
               Charges
             </div>

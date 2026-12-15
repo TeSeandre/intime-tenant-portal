@@ -1,3 +1,4 @@
+import ReceiptHistory from '../shared/ReceiptHistory'
 import ReportedFee from '../shared/ReportedFee'
 import { useRef, useState, useEffect } from 'react'
 import HouseSpinner from '../shared/HouseSpinner'
@@ -21,7 +22,7 @@ function fmt(n) {
 
 function fmtDate(d) {
   if (!d) return '—'
-  return new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+  return new Date(d.length===10 ? d+'T12:00:00' : d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
 function SummaryCard({ label, value, accent }) {
@@ -76,9 +77,11 @@ export default function PaymentHistory() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginBottom: '28px' }}>
           <SummaryCard label="Charged" value={fmt(totalCharged)} />
           <SummaryCard label="Paid" value={fmt(totalPaid)} accent="green" />
-          <SummaryCard label="Balance" value={fmt(balance)} accent={balance > 0 ? 'red' : 'green'} />
+          <SummaryCard label="Balance" value={charges.length ? fmt(balance) : '—'} accent={balance > 0 ? 'red' : 'green'} />
         </div>
 
+        {!charges.length && <p style={{color:T.textMid,marginBottom:16}}>No charges have been posted. Your balance has not been established.</p>}
+        <ReceiptHistory tenantId={user.id} />
         {/* Payments */}
         <section style={{ marginBottom: '28px' }}>
           <div style={{ fontSize: '9px', letterSpacing: '2px', color: T.textDim, textTransform: 'uppercase', marginBottom: '12px' }}>

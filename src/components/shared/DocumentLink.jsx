@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { privateDocumentUrl } from '../../lib/documents'
+import { openLeaseDocument } from '../../lib/documents'
 export default function DocumentLink({documentUrl, children, style}) {
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState(null)
   async function open(){
     if(busy)return
     setBusy(true);setError(null)
-    try{window.location.assign(await privateDocumentUrl(documentUrl))}
+    try{await openLeaseDocument(documentUrl)}
     catch{setError('Unable to open this document. Try again or contact your property manager.')}
     finally{setBusy(false)}
   }

@@ -1,36 +1,37 @@
+import { Component, lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from './hooks/useAuth'
 import HouseSpinner from './components/shared/HouseSpinner'
 
 // Tenant pages
-import TenantDashboard from './components/tenant/Dashboard'
-import LeaseRenewal from './components/tenant/LeaseRenewal'
-import RenewalAdmin from './components/admin/RenewalAdmin'
-import PaymentPanel from './components/tenant/PaymentPanel'
-import PaymentHistory from './components/tenant/PaymentHistory'
-import LeaseViewer from './components/tenant/LeaseViewer'
-import MaintenanceForm from './components/tenant/MaintenanceForm'
-import Inbox from './components/tenant/Inbox'
-import Profile from './components/tenant/Profile'
-import ReviewForm from './components/tenant/ReviewForm'
+const TenantDashboard = lazy(() => import('./components/tenant/Dashboard'))
+const LeaseRenewal = lazy(() => import('./components/tenant/LeaseRenewal'))
+const RenewalAdmin = lazy(() => import('./components/admin/RenewalAdmin'))
+const PaymentPanel = lazy(() => import('./components/tenant/PaymentPanel'))
+const PaymentHistory = lazy(() => import('./components/tenant/PaymentHistory'))
+const LeaseViewer = lazy(() => import('./components/tenant/LeaseViewer'))
+const MaintenanceForm = lazy(() => import('./components/tenant/MaintenanceForm'))
+const Inbox = lazy(() => import('./components/tenant/Inbox'))
+const Profile = lazy(() => import('./components/tenant/Profile'))
+const ReviewForm = lazy(() => import('./components/tenant/ReviewForm'))
 
 // Admin pages
-import AdminDashboard from './components/admin/AdminDashboard'
-import TenantDetail from './components/admin/TenantDetail'
-import PaymentConfirm from './components/admin/PaymentConfirm'
-import AnnouncementBoard from './components/admin/AnnouncementBoard'
-import MaintenanceQueue from './components/admin/MaintenanceQueue'
-import TenantList from './components/admin/TenantList'
+const AdminDashboard = lazy(() => import('./components/admin/AdminDashboard'))
+const TenantDetail = lazy(() => import('./components/admin/TenantDetail'))
+const PaymentConfirm = lazy(() => import('./components/admin/PaymentConfirm'))
+const AnnouncementBoard = lazy(() => import('./components/admin/AnnouncementBoard'))
+const MaintenanceQueue = lazy(() => import('./components/admin/MaintenanceQueue'))
+const TenantList = lazy(() => import('./components/admin/TenantList'))
 
 // Auth + shared
 import LoginPage from './components/shared/LoginPage'
-import UIShowcase from './components/UIShowcase'
-import HouseLoading from './components/HouseLoading'
-import LandingPage from './components/LandingPage'
-import AboutContactPage from './components/AboutContactPage'
-import PropertiesPage from './components/PropertiesPage'
-import PrivacyPage from './components/PrivacyPage'
-import TermsPage from './components/TermsPage'
+const UIShowcase = lazy(() => import('./components/UIShowcase'))
+const HouseLoading = lazy(() => import('./components/HouseLoading'))
+const LandingPage = lazy(() => import('./components/LandingPage'))
+const AboutContactPage = lazy(() => import('./components/AboutContactPage'))
+const PropertiesPage = lazy(() => import('./components/PropertiesPage'))
+const PrivacyPage = lazy(() => import('./components/PrivacyPage'))
+const TermsPage = lazy(() => import('./components/TermsPage'))
 
 function SessionUnavailable() {
   const { retryProfile, signOut } = useAuth()
@@ -60,10 +61,23 @@ function RootRedirect() {
   return <LandingPage />
 }
 
+class PageBoundary extends Component {
+  state = {failed:false}
+  static getDerivedStateFromError() { return {failed:true} }
+  render() {
+    if (this.state.failed) return <main className="portal-recovery" role="alert">
+      <h1>This page could not load</h1>
+      <p>Check your connection and reload. If you just submitted a payment, check your history before trying again.</p>
+      <button onClick={()=>window.location.reload()}>Reload page</button>
+    </main>
+    return this.props.children
+  }
+}
+
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
+      <PageBoundary><Suspense fallback={<HouseSpinner />}><Routes>
         <Route path='/' element={<RootRedirect />} />
         <Route path='/login' element={<LoginPage />} />
         <Route path='/reset-password' element={<LoginPage />} />
@@ -103,7 +117,7 @@ export default function App() {
         </>}
 
         <Route path='*' element={<Navigate to='/' replace />} />
-      </Routes>
+      </Routes></Suspense></PageBoundary>
     </BrowserRouter>
   )
 }
