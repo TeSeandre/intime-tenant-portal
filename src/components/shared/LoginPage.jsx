@@ -11,7 +11,10 @@ export default function LoginPage() {
   const [newPassword, setNewPassword] = useState('')
   const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
-  const [mode, setMode] = useState('login') // 'login' | 'recovery' | 'forgot'
+  // ?forgot=1 (from the Residents page link) opens straight to the reset form.
+  const [mode, setMode] = useState(() =>
+    new URLSearchParams(window.location.search).get('forgot') ? 'forgot' : 'login'
+  ) // 'login' | 'recovery' | 'forgot'
   const [resetSent, setResetSent] = useState(false)
 
   useEffect(() => {

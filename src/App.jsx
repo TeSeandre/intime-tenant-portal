@@ -19,14 +19,17 @@ import PaymentConfirm from './components/admin/PaymentConfirm'
 import AnnouncementBoard from './components/admin/AnnouncementBoard'
 import MaintenanceQueue from './components/admin/MaintenanceQueue'
 import TenantList from './components/admin/TenantList'
+import Inquiries from './components/admin/Inquiries'
 
 // Auth + shared
 import LoginPage from './components/shared/LoginPage'
 import UIShowcase from './components/UIShowcase'
 import HouseLoading from './components/HouseLoading'
-import LandingPage from './components/LandingPage'
-import AboutContactPage from './components/AboutContactPage'
-import PropertiesPage from './components/PropertiesPage'
+import SiteLayout from './site/SiteLayout'
+import HomePage from './site/HomePage'
+import AboutPage from './site/AboutPage'
+import ContactPage from './site/ContactPage'
+import ResidentsPage from './site/ResidentsPage'
 import PrivacyPage from './components/PrivacyPage'
 import TermsPage from './components/TermsPage'
 
@@ -48,15 +51,20 @@ function RequireAdmin({ children }) {
   return children
 }
 
-function RootRedirect() {
-  return <LandingPage />
-}
-
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path='/' element={<RootRedirect />} />
+        {/* Public site */}
+        <Route element={<SiteLayout />}>
+          <Route path='/' element={<HomePage />} />
+          <Route path='/home' element={<HomePage />} />
+          <Route path='/about' element={<AboutPage />} />
+          <Route path='/contact' element={<ContactPage />} />
+          <Route path='/residents' element={<ResidentsPage />} />
+        </Route>
+        {/* No listings on the site: old links to the listings page go to the inquiry form. */}
+        <Route path='/properties' element={<Navigate to='/contact' replace />} />
         <Route path='/login' element={<LoginPage />} />
         <Route path='/reset-password' element={<LoginPage />} />
 
@@ -77,11 +85,9 @@ export default function App() {
         <Route path='/admin/payments' element={<RequireAdmin><PaymentConfirm /></RequireAdmin>} />
         <Route path='/admin/announcements' element={<RequireAdmin><AnnouncementBoard /></RequireAdmin>} />
         <Route path='/admin/maintenance' element={<RequireAdmin><MaintenanceQueue /></RequireAdmin>} />
+        <Route path='/admin/inquiries' element={<RequireAdmin><Inquiries /></RequireAdmin>} />
 
         {/* Public landing */}
-        <Route path='/home' element={<LandingPage />} />
-        <Route path='/about' element={<AboutContactPage />} />
-        <Route path='/properties' element={<PropertiesPage />} />
         <Route path='/privacy' element={<PrivacyPage />} />
         <Route path='/terms' element={<TermsPage />} />
 

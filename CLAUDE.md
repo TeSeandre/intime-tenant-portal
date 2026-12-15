@@ -16,6 +16,8 @@ src/
     admin/          # Admin-only pages (dashboard, tenant list, payments, maintenance, announcements)
     tenant/         # Tenant-only pages (dashboard, payments, lease, maintenance, inbox, profile)
     shared/         # LoginPage, NavLayout, HouseSpinner, FileUpload, etc.
+  site/             # Public site: home (A/C rotation + door intro), about, contact, residents sign-in.
+                    # Styles in site.css are scoped under .site so they never reach the portal.
   hooks/
     useAuth.js      # Auth state, signIn, signOut, profile fetch
   lib/
@@ -43,6 +45,7 @@ src/
 | `maintenance` | Own (tenant), all (admin) | Tenant INSERT + UPDATE open tickets; admin full access |
 | `messages` | sender or recipient | sender only on INSERT |
 | `announcements` | All authenticated (tenant), all (admin) | Admin only |
+| `contact_inquiries` | Admin only (`/admin/inquiries`) | Anyone can INSERT via the site's contact form (length/format checked, one per email per day) |
 
 ## Security status (as of 2026-04-21)
 All critical vulnerabilities fixed:

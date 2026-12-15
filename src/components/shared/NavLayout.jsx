@@ -21,6 +21,7 @@ const adminLinks = [
   { to: '/admin/payments', label: 'Payments' },
   { to: '/admin/maintenance', label: 'Maintenance' },
   { to: '/admin/announcements', label: 'Announcements' },
+  { to: '/admin/inquiries', label: 'Inquiries' },
 ]
 
 export default function NavLayout({ children }) {
