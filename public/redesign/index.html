@@ -155,15 +155,10 @@ p { margin: 0; }
 #intro .spill { position:absolute; left:40%; top:79%; width:20%; height:12%; opacity:0;
   background: radial-gradient(ellipse at 50% 0%, rgba(var(--accent-rgb),.55), transparent 70%); filter: blur(4px); }
 #intro.open .spill { opacity:1; transition: opacity 600ms ease 200ms; }
-#intro .tb { position:absolute; right:24px; bottom:24px; border:1px solid var(--line-2); font:400 11px/1.5 var(--mono);
-  color:var(--ink-3); letter-spacing:.06em; text-transform:uppercase; opacity:0; animation: fadeIn 500ms ease 300ms forwards; }
-#intro .tb div { padding:6px 12px; border-top:1px solid var(--line-2); }
-#intro .tb div:first-child { border-top:0; color:var(--ink); font-size:12px; }
 #intro .skip { position:absolute; top:20px; right:20px; background:none; border:1px solid var(--line-2); border-radius:999px;
   padding:8px 16px; font-size:13px; color:var(--ink-2); cursor:pointer; }
 #intro .skip:hover { color:var(--ink); border-color:var(--ink); }
-#intro .cap { position:absolute; left:24px; bottom:24px; font:400 12px var(--mono); color:var(--ink-3); letter-spacing:.06em; text-transform:uppercase; }
-#intro.walk .tb, #intro.walk .skip, #intro.walk .cap { opacity:0 !important; transition: opacity 200ms; }
+#intro.walk .skip { opacity:0 !important; transition: opacity 200ms; }
 
 /* ───────── SHARED SECTIONS ───────── */
 main { min-height: 100vh; }
@@ -439,8 +434,6 @@ body.notes .sample { background: rgba(224,160,48,.22); border-radius: 3px; box-s
     <div id="intro-svg"></div>
     <div class="door-frame"><div class="door"></div></div>
   </div>
-  <div class="cap">Front elevation · scale ¼" = 1'-0"</div>
-  <div class="tb"><div>In Time Realty</div><div>Wichita, Kansas</div><div>Sheet A-1 · Rev. 12/26</div></div>
   <button class="skip" type="button">Skip</button>
 </div>
 
@@ -481,6 +474,7 @@ body.notes .sample { background: rgba(224,160,48,.22); border-radius: 3px; box-s
 
 <div class="proto" role="toolbar" aria-label="Prototype controls">
   <span class="lbl">Homepage</span>
+  <button data-dir="auto" id="autoBtn" title="What visitors get. Tap again to see the next visit.">Auto: A ⇄ B</button>
   <button data-dir="a">A · Refined</button>
   <button data-dir="b">B · Neighborhood</button>
   <button data-dir="c">C · Blueprint</button>
@@ -500,7 +494,16 @@ const qs = new URLSearchParams(location.search);
 const store = (st) => ({ get: k => { try { return st().getItem(k); } catch { return null; } }, set: (k, v) => { try { st().setItem(k, v); } catch {} } });
 const LS = store(() => localStorage), SS = store(() => sessionStorage);
 let theme = qs.get('theme') || SS.get('rd-theme') || todayTheme;
-let dir = qs.get('d') || LS.get('rd-dir') || 'a';
+// Homepage rotation: each new visit alternates between A and B (first visit is random).
+// It stays the same for the whole visit, so it never changes while someone clicks around.
+let rotated = SS.get('rd-ab');
+if (!rotated) {
+  const last = LS.get('rd-last-ab');
+  rotated = last ? (last === 'a' ? 'b' : 'a') : (Math.random() < .5 ? 'a' : 'b');
+  LS.set('rd-last-ab', rotated); SS.set('rd-ab', rotated);
+}
+let mode = qs.get('d') || LS.get('rd-mode') || 'auto';   // 'auto' = rotation; a/b/c = preview one
+let dir = mode === 'auto' ? rotated : mode;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1076,9 +1079,17 @@ $('.skip', intro).addEventListener('click', finishIntro);
 
 /* ─────────────── prototype toolbar ─────────────── */
 function applyTheme() { document.documentElement.dataset.palette = theme; $('#themeBtn').textContent = 'Theme: ' + THEME_NAMES[theme] + (theme === todayTheme ? ' (today)' : ''); }
-function applyDir() { $$('.proto [data-dir]').forEach(b => b.setAttribute('aria-pressed', b.dataset.dir === dir)); }
+function applyDir() {
+  $$('.proto [data-dir]').forEach(b => b.setAttribute('aria-pressed', b.dataset.dir === mode));
+  $('#autoBtn').textContent = mode === 'auto' ? `Auto: A ⇄ B (showing ${rotated.toUpperCase()})` : 'Auto: A ⇄ B';
+}
 $$('.proto [data-dir]').forEach(b => b.addEventListener('click', () => {
-  dir = b.dataset.dir; LS.set('rd-dir', dir); applyDir();
+  const pick = b.dataset.dir;
+  if (pick === 'auto' && mode === 'auto') {          // simulate the visitor's next visit
+    rotated = rotated === 'a' ? 'b' : 'a'; LS.set('rd-last-ab', rotated); SS.set('rd-ab', rotated);
+  }
+  mode = pick; LS.set('rd-mode', mode);
+  dir = mode === 'auto' ? rotated : mode; applyDir();
   if (location.hash && location.hash !== '#home') location.hash = '#home'; else render();
 }));
 $('#themeBtn').addEventListener('click', () => { theme = THEMES[(THEMES.indexOf(theme) + 1) % 3]; SS.set('rd-theme', theme); applyTheme(); });
