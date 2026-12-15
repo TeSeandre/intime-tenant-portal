@@ -18,7 +18,6 @@ export async function embedSignature(pdfUrl, sigDataUrl, tenantName, signedAt) {
   const pdfDoc = await PDFDocument.load(existingPdfBytes)
   const pages = pdfDoc.getPages()
   const lastPage = pages[pages.length - 1]
-  const { width } = lastPage.getSize()
 
   const font = await pdfDoc.embedFont(StandardFonts.Helvetica)
   const fontSize = 10

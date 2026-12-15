@@ -37,7 +37,7 @@ export default function ReviewForm() {
   const [existing, setExisting] = useState(null)
   const [loading, setLoading] = useState(true)
   const [quote, setQuote] = useState('')
-  const [displayName, setDisplayName] = useState('')
+  const [displayName, setDisplayName] = useState(profile?.full_name ?? '')
   const [unitLabel, setUnitLabel] = useState('')
   const [rating, setRating] = useState(5)
   const [status, setStatus] = useState('idle') // idle | sending | success | error
@@ -57,9 +57,6 @@ export default function ReviewForm() {
       })
   }, [session])
 
-  useEffect(() => {
-    if (profile?.full_name) setDisplayName(profile.full_name)
-  }, [profile])
 
   async function handleSubmit(e) {
     e.preventDefault()

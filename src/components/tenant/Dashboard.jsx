@@ -53,7 +53,7 @@ function AnimCounter({ target, prefix = '', suffix = '', duration = 1400, color,
   )
 }
 
-function StatCard({ label, sub, color, children, delay = 0 }) {
+function StatCard({ label, sub, children, delay = 0 }) {
   const [visible, setVisible] = useState(skipAnimation)
   const ref = useRef(null)
 
@@ -127,7 +127,6 @@ export default function TenantDashboard() {
     load()
   }, [user])
 
-  const fmt = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2 })
 
   return (
     <NavLayout>

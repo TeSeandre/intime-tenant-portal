@@ -142,7 +142,7 @@ function StepCard({ num, title, desc, delay }) {
 }
 
 /* ─── STAT ITEM ─── */
-function StatItem({ val, suf, label, custom, delay, index }) {
+function StatItem({ val, suf, label, custom, index }) {
   const [ref, vis] = useReveal(0.3);
   return (
     <div ref={ref} style={{

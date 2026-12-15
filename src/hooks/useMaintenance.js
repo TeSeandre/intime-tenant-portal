@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 
 /**
@@ -13,7 +13,7 @@ export function useMaintenance(tenantId, adminMode = false) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true)
     try {
       let query = supabase
@@ -33,12 +33,12 @@ export function useMaintenance(tenantId, adminMode = false) {
     } finally {
       setLoading(false)
     }
-  }
+  }, [tenantId, adminMode])
 
   useEffect(() => {
     if (!adminMode && !tenantId) return
     load()
-  }, [tenantId, adminMode])
+  }, [tenantId, adminMode, load])
 
   async function updateStatus(ticketId, newStatus, updatedBy) {
     try {

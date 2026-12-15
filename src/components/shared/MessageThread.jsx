@@ -13,6 +13,7 @@ export default function MessageThread({ recipientId }) {
   const [error,setError] = useState(null)
   const lock = useRef(false)
   const generation = useRef(0)
+  const cancelLoad = useCallback(() => { generation.current++ }, [])
   const bottom = useRef(null)
   const load = useCallback(async () => {
     if (!uid || !recipientId) return
@@ -36,8 +37,8 @@ export default function MessageThread({ recipientId }) {
     const channel=supabase.channel(`inbox-${uid}-${recipientId}`)
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`recipient_id=eq.${uid}`},payload=>{if(payload.new.sender_id===recipientId)load()})
       .subscribe()
-    return ()=>{ generation.current++; supabase.removeChannel(channel) }
-  },[uid,recipientId,load])
+    return ()=>{ cancelLoad(); supabase.removeChannel(channel) }
+  },[uid,recipientId,load,cancelLoad])
   useEffect(()=>{bottom.current?.scrollIntoView({block:'nearest'})},[messages])
   async function send(e){
     e.preventDefault()

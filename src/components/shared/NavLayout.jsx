@@ -43,7 +43,7 @@ export default function NavLayout({ children }) {
     measure()
     window.addEventListener('resize', measure)
     return () => window.removeEventListener('resize', measure)
-  }, [location.pathname, isAdmin])
+  }, [location.pathname, visibleLinks])
 
   async function handleSignOut() {
     await signOut()

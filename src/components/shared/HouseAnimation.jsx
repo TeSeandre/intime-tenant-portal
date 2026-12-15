@@ -3,22 +3,13 @@
  * Variant rotates sequentially on every page load (blueprint → brick → silhouette → repeat).
  * Colors come from the daily theme (T from src/lib/theme.js).
  */
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useEffectEvent } from "react"
 import T from "../../lib/theme"
 
 export const PHASE_DURATION = 480
 export const TOTAL_PHASES = 8
 
-const VARIANTS = ["blueprint", "brick", "silhouette"]
-
-export function getSessionVariant() {
-  const key = "houseVariantIndex"
-  const current = parseInt(sessionStorage.getItem(key) ?? "-1", 10)
-  const next = (current + 1) % VARIANTS.length
-  sessionStorage.setItem(key, String(next))
-  return VARIANTS[next]
-}
-
+import { getSessionVariant } from "./houseVariant"
 /* ─── VARIANT A: Blueprint-to-Solid ─── */
 export function BlueprintHouse({ phase, t = T }) {
   const draw = (p) => ({
@@ -385,34 +376,21 @@ export function SilhouetteHouse({ phase, t = T }) {
 export default function HouseAnimation({ loop = false, onComplete, style = {} }) {
   const [variant] = useState(() => getSessionVariant())
   const [phase, setPhase] = useState(0)
-  const [done, setDone] = useState(false)
-  const intervalRef = useRef(null)
-
-  function start() {
-    clearInterval(intervalRef.current)
-    setPhase(0)
-    setDone(false)
-    setTimeout(() => {
-      intervalRef.current = setInterval(() => {
-        setPhase(p => {
-          if (p >= TOTAL_PHASES) {
-            clearInterval(intervalRef.current)
-            setTimeout(() => {
-              setDone(true)
-              onComplete?.()
-            }, 300)
-            return p
-          }
-          return p + 1
-        })
-      }, PHASE_DURATION)
-    }, 200)
-  }
-
+  const complete = useEffectEvent(() => onComplete?.())
   useEffect(() => {
-    start()
-    return () => clearInterval(intervalRef.current)
-  }, [])
+    let timer
+    let step = 0
+    function tick() {
+      setPhase(step)
+      if (step++ < TOTAL_PHASES) timer = setTimeout(tick, PHASE_DURATION)
+      else timer = setTimeout(() => {
+        complete()
+        if (loop) { step = 0; tick() }
+      }, PHASE_DURATION + 300)
+    }
+    timer = setTimeout(tick, 200)
+    return () => clearTimeout(timer)
+  }, [loop])
 
   const props = { phase, t: T }
 

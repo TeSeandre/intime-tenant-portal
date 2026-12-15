@@ -65,7 +65,7 @@ export default function PaymentPanel() {
       setAmount('')
       setReferenceNote('')
       setDueDate('')
-    } catch (err) {
+    } catch {
       setError('Submission could not be verified. Check payment history before retrying; do not send money again.')
       setBtnState('idle')
     } finally { submitting.current = false }

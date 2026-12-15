@@ -17,7 +17,7 @@ export default function TermsPage() {
         borderBottom: `1px solid ${T.tanFaded}`,
       }}>
         <button onClick={() => navigate("/")} style={{
-          display: "flex", alignItems: "center", gap: "none", gap: "8px",
+          display: "flex", alignItems: "center", gap: "8px",
           background: "none", border: "none", cursor: "pointer",
           color: T.tan, fontFamily: font,
         }}>

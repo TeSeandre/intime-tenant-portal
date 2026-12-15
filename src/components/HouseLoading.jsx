@@ -1,8 +1,9 @@
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect } from "react"
+import { getSessionVariant } from "./shared/houseVariant"
 import T from "../lib/theme"
 import {
   BlueprintHouse, BrickHouse, SilhouetteHouse,
-  getSessionVariant, PHASE_DURATION, TOTAL_PHASES,
+  PHASE_DURATION, TOTAL_PHASES,
   houseAnimationKeyframes,
 } from "./shared/HouseAnimation"
 
@@ -18,30 +19,18 @@ export default function HouseLoading() {
   const [variant] = useState(() => getSessionVariant())
   const [phase, setPhase] = useState(0)
   const [complete, setComplete] = useState(false)
-  const intervalRef = useRef(null)
-
+  const [run, setRun] = useState(0)
   function restart() {
-    clearInterval(intervalRef.current)
     setPhase(0)
     setComplete(false)
-    setTimeout(() => {
-      intervalRef.current = setInterval(() => {
-        setPhase(p => {
-          if (p >= TOTAL_PHASES) {
-            clearInterval(intervalRef.current)
-            setTimeout(() => setComplete(true), 300)
-            return p
-          }
-          return p + 1
-        })
-      }, PHASE_DURATION)
-    }, 200)
+    setRun(n => n + 1)
   }
-
   useEffect(() => {
-    restart()
-    return () => clearInterval(intervalRef.current)
-  }, [])
+    const timers = Array.from({length: TOTAL_PHASES}, (_, i) =>
+      setTimeout(() => setPhase(i + 1), 200 + (i + 1) * PHASE_DURATION))
+    timers.push(setTimeout(() => setComplete(true), 500 + (TOTAL_PHASES + 1) * PHASE_DURATION))
+    return () => timers.forEach(clearTimeout)
+  }, [run])
 
   const progress = Math.min((phase / TOTAL_PHASES) * 100, 100)
   const isDark = T.isDark !== false
