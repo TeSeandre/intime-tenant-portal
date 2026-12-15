@@ -1,3 +1,4 @@
+import SignedLeaseUpload from './SignedLeaseUpload'
 import ReportedFee from '../shared/ReportedFee'
 import DocumentLink from '../shared/DocumentLink'
 import { useEffect, useState } from 'react'
@@ -17,7 +18,7 @@ function fmt(n) {
 
 function fmtDate(d) {
   if (!d) return '—'
-  return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  return new Date(d.length===10 ? d+'T12:00:00' : d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 export default function TenantDetail() {
@@ -239,6 +240,7 @@ export default function TenantDetail() {
                     {lease.signed_at ? fmtDate(lease.signed_at) : 'Not yet signed'}
                   </span>
                 </div>
+                {tenantId === tenant?.id && <SignedLeaseUpload key={lease.id} tenant={tenant} lease={lease} onSaved={setLease} />}
                 {lease.pdf_url && (
                   <DocumentLink
                     documentUrl={lease.pdf_url}

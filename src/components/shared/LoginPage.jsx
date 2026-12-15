@@ -13,9 +13,13 @@ export default function LoginPage() {
   const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [mode, setMode] = useState('login') // 'login' | 'recovery' | 'forgot'
+  const [firstTime, setFirstTime] = useState(false)
   const [resetSent, setResetSent] = useState(false)
 
   useEffect(() => {
+    const {data:{subscription}} = supabase.auth.onAuthStateChange(event=>{
+      if (event==='PASSWORD_RECOVERY') {setError(null);setMode('recovery')}
+    })
     async function handleAuthCallback() {
       // Method 1: code param (newer Supabase PKCE flow)
       const params = new URLSearchParams(window.location.search)
@@ -62,6 +66,7 @@ export default function LoginPage() {
     }
 
     handleAuthCallback()
+    return () => subscription.unsubscribe()
   }, [])
 
   async function handleLogin() {
@@ -120,7 +125,7 @@ export default function LoginPage() {
     setError(null)
     setSubmitting(true)
     try {
-      const { error: resetErr } = await supabase.auth.resetPasswordForEmail(email, {
+      const { error: resetErr } = await supabase.auth.resetPasswordForEmail(email.trim(), {
         redirectTo: (import.meta.env.VITE_APP_URL ?? window.location.origin) + '/reset-password',
       })
       if (resetErr) throw resetErr
@@ -154,7 +159,7 @@ export default function LoginPage() {
             InTime<span className='text-brand-terra'>Realty</span>
           </h1>
           <p className='text-sm text-gray-500 mt-1'>
-            {mode === 'recovery' ? 'Set New Password' : mode === 'forgot' ? 'Reset Password' : 'Tenant Portal'}
+            {mode === 'recovery' ? 'Set New Password' : mode === 'forgot' ? (firstTime ? 'Create your password' : 'Reset Password') : 'Tenant Portal'}
           </p>
         </div>
 
@@ -193,7 +198,7 @@ export default function LoginPage() {
           <div className='flex flex-col gap-4'>
             {resetSent ? (
               <p className='text-center text-sm text-green-600'>
-                Reset email sent! Check your inbox and click the link to set a new password.
+                If this email is registered, check your inbox for a private link to set your password. Never share the link or your password.
               </p>
             ) : (
               <>
@@ -217,7 +222,7 @@ export default function LoginPage() {
                   disabled={submitting}
                   className='mt-2 bg-brand-terra text-white rounded-lg py-2 text-sm font-semibold hover:bg-brand-terra-dk transition-colors disabled:opacity-50'
                 >
-                  {submitting ? 'Sending...' : 'Send Reset Link'}
+                  {submitting ? 'Sending...' : firstTime ? 'Email me a setup link' : 'Send Reset Link'}
                 </button>
               </>
             )}
@@ -271,9 +276,11 @@ export default function LoginPage() {
               {submitting ? 'Signing in...' : 'Sign In'}
             </button>
 
+            <button type="button" disabled={submitting} className="text-sm text-brand-terra underline"
+              onClick={()=>{setFirstTime(true); switchMode('forgot')}}>First time here? Create your password</button>
             <button
               type='button'
-              onClick={() => switchMode('forgot')}
+              onClick={() => {setFirstTime(false); switchMode('forgot')}}
               disabled={submitting}
               className='text-center text-xs text-gray-400 hover:text-brand-terra transition-colors underline underline-offset-2 disabled:opacity-50'
             >
