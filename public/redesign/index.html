@@ -701,9 +701,8 @@ function contactBlock({ title = 'Ask us anything.', intro = 'A real person reads
     <div class="rv">
       <h2 style="font-size:clamp(30px,3.8vw,44px);line-height:1.12;margin-bottom:16px">${title}</h2>
       <p class="muted" style="font-size:17px;margin-bottom:32px">${intro}</p>
-      <div class="info" data-note="The live site lists two different emails (intimer.e@gmail.com and hello@intime.rentals). Pick one and use it everywhere. A phone number would help too.">
+      <div class="info" data-note="The live site lists two different emails (intimer.e@gmail.com and hello@intime.rentals). Pick one and use it everywhere.">
         <div class="item"><div class="mono">Email</div><a class="link" href="mailto:intimer.e@gmail.com">intimer.e@gmail.com</a></div>
-        <div class="item"><div class="mono">Phone</div><div>${S('(316) 555-0142')}</div></div>
         <div class="item"><div class="mono">Area</div><div>Wichita &amp; Derby, Kansas</div></div>
       </div>
     </div>
@@ -831,7 +830,7 @@ function homeB() {
           <dl><dt>Ask</dt><dd>Tell us what you need</dd><dt>Reply</dt><dd>Within 2 business days</dd><dt>Lease</dt><dd>Signed on your phone</dd><dt>Fees</dt><dd>Explained before you apply</dd></dl>
           <a class="link" href="#contact" style="display:inline-block;margin-top:20px">Ask about availability →</a></div>
         <div><div class="kicker" style="color:var(--accent-2)">Already live here</div><h3>Your resident portal</h3>
-          <dl><dt>Rent</dt><dd>Zelle, with receipts</dd><dt>Repairs</dt><dd>Request, add photos, track</dd><dt>Records</dt><dd>Lease and payment history</dd><dt>Urgent</dt><dd>Call ${S('(316) 555-0142')}</dd></dl>
+          <dl><dt>Rent</dt><dd>Zelle, with receipts</dd><dt>Repairs</dt><dd>Request, add photos, track</dd><dt>Records</dt><dd>Lease and payment history</dd><dt>Urgent</dt><dd>Mark your request urgent</dd></dl>
           <a class="link" href="#residents" style="display:inline-block;margin-top:20px">Sign in →</a></div>
       </div>
     </div>
@@ -924,7 +923,7 @@ function pageResidents() {
       </div>
       <div class="urgent rv" data-note="Specific, useful safety information. A visitor can tell a real business wrote this page.">
         <h3>Something urgent?</h3>
-        <p>For active water leaks, no heat in winter, or a lockout, call ${S('(316) 555-0142')} any time. If you smell gas, leave the home and call 911 and your gas company first.</p>
+        <p>For active water leaks, no heat in winter, or a lockout, submit a repair request in the portal and mark it urgent. Urgent requests go to the top of our list. If you smell gas, leave the home and call 911 and your gas company first.</p>
       </div>
     </div>
     <form class="card form rv" style="--rd:120ms;position:sticky;top:96px" onsubmit="event.preventDefault();location.href='/login'">
