@@ -35,14 +35,17 @@ try{
   }
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   await page.locator('#payment-amount').fill('1450')
+  const fee=method==='cashapp'?0:21.75
+  const summary=page.locator('[aria-live="polite"]').filter({hasText:'Total to pay'})
+  assert((await summary.innerText()).includes(fee?'$1,471.75':'$1,450.00'))
   const submit=page.getByRole('button',{name:'Report payment'})
   assert(await submit.isDisabled())
   await page.getByRole('checkbox').check()
   await submit.click()
   await page.getByText(/Submitted for Review/).waitFor()
-  assert.deepEqual(reports.at(-1),{amount:1450,method,due_date:'2027-01-05',tenant_id:'tenant',reference_note:'RENT | 2027-01',status:'pending'})
+  assert.deepEqual(reports.at(-1),{amount:1450,convenience_fee:fee,method,due_date:'2027-01-05',tenant_id:'tenant',reference_note:'RENT | 2027-01',status:'pending'})
  }
  assert.equal(reports.length,3)
- console.log('PASS 3 mobile payment reports, method, review, fee-free totals and rent allocation')
+ console.log('PASS 3 mobile payment reports, method, review, fee totals and rent allocation')
 }finally{await browser.close()}
 })()

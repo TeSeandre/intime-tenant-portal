@@ -1,3 +1,4 @@
+import ReportedFee from '../shared/ReportedFee'
 import DocumentLink from '../shared/DocumentLink'
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
@@ -186,7 +187,7 @@ export default function TenantDetail() {
                   {fmtDate(p.paid_date ?? p.created_at)} — <span style={{ textTransform: 'capitalize' }}>{p.status}</span>
                 </span>
                 <span style={{ fontSize: '13px', fontWeight: 500, color: '#6B8455', fontFamily: mono }}>
-                  {fmt(p.amount)}
+                  {fmt(p.amount)}<ReportedFee payment={p} />
                 </span>
               </div>
             ))}

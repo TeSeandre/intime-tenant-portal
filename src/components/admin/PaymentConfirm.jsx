@@ -1,3 +1,4 @@
+import ReportedFee from '../shared/ReportedFee'
 import { useCallback, useEffect, useState } from 'react'
 import NavLayout from '../shared/NavLayout'
 import { confirmPayment, rejectPayment } from '../../lib/payments'
@@ -132,7 +133,7 @@ export default function PaymentConfirm() {
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <p style={{ fontSize: '13px', fontWeight: 500, color: T.tan, margin: 0 }}>
                         {p.tenants?.name ?? 'Unknown'} —{' '}
-                        <span style={{ fontFamily: mono }}>${Number(p.amount).toFixed(2)}</span>
+                        <span style={{ fontFamily: mono }}>${Number(p.amount).toFixed(2)}</span><ReportedFee payment={p} />
                       </p>
                       <p style={{ fontSize: '11px', color: T.textDim, marginTop: '3px', fontFamily: mono }}>
                         {p.tenants?.email}

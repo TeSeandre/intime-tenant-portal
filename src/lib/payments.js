@@ -1,11 +1,12 @@
 import { supabase } from './supabase'
 
-export async function submitRentPayment({ method, amount, dueDate, referenceNote }) {
+export async function submitRentPayment({ method, amount, fee, dueDate, referenceNote }) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('Not authenticated')
   return supabase.from('payments').insert({
     tenant_id: user.id,
     amount,
+    convenience_fee: fee,
     due_date: dueDate,
     method,
     status: 'pending',

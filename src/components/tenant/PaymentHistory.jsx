@@ -1,3 +1,4 @@
+import ReportedFee from '../shared/ReportedFee'
 import { useRef, useState, useEffect } from 'react'
 import HouseSpinner from '../shared/HouseSpinner'
 import NavLayout from '../shared/NavLayout'
@@ -97,7 +98,7 @@ export default function PaymentHistory() {
                   }}>
                     <div>
                       <p style={{ fontSize: '14px', fontWeight: 500, color: T.tan, margin: 0, fontFamily: mono }}>
-                        {fmt(p.amount)}
+                        {fmt(p.amount)}<ReportedFee payment={p} />
                       </p>
                       <p style={{ fontSize: '11px', color: T.textDim, marginTop: '3px' }}>
                         {p.method === 'cashapp' ? 'Cash App' : p.method === 'zelle' ? 'Zelle' : p.method === 'cashier_check' ? 'Cashier’s check' : p.method === 'cash' ? 'Cash' : p.method || 'Other'} · Due: {fmtDate(p.due_date)} · Paid: {fmtDate(p.paid_date)}

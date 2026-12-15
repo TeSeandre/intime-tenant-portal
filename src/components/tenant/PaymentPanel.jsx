@@ -1,3 +1,4 @@
+import { paymentQuote } from '../../lib/paymentFee'
 import { useRef, useState } from 'react'
 import NavLayout from '../shared/NavLayout'
 import { useAuth } from '../../hooks/useAuth'
@@ -20,6 +21,7 @@ export default function PaymentPanel() {
   const [amount, setAmount] = useState('')
   const [referenceNote, setReferenceNote] = useState('')
   const [method, setMethod] = useState('cashapp')
+  const quote = paymentQuote(amount, method)
   const labels = { cashapp: 'Cash App', cash: 'Cash', cashier_check: "Cashier’s check" }
   function choose(next) {
     setMethod(next)
@@ -66,13 +68,14 @@ export default function PaymentPanel() {
     setBtnState('processing')
     try {
       const { error: payErr } = await submitRentPayment({
-        amount: Number(amount),
+        amount: quote.rent,
+        fee: quote.fee,
         method,
         dueDate: charges.find(c=>c.type==="rent" && c.date?.startsWith(rentMonth+"-"))?.date ?? rentMonth + "-01",
         referenceNote: ['RENT', rentMonth, referenceNote.trim()].filter(Boolean).join(' | '),
       })
       if (payErr) throw payErr
-      setSubmittedAmount(Number(amount))
+      setSubmittedAmount(quote)
       setBtnState('success')
       setAmount('')
       setReferenceNote('')
@@ -118,7 +121,7 @@ export default function PaymentPanel() {
         <fieldset disabled={btnState!=='idle'} style={{border:0,padding:0,margin:'0 0 18px',display:'grid',gap:12,color:T.bright,minWidth:0}}>
           <legend style={{marginBottom:12}}>Payment method</legend>
           <label><input type="radio" name="channel" checked={method==='cashapp'} onChange={()=>choose('cashapp')}/> Cash App · Preferred · No portal fee</label>
-          <label><input type="radio" name="channel" checked={method!=='cashapp'} onChange={()=>choose('')}/> Other · Cash or check</label>
+          <label><input type="radio" name="channel" checked={method!=='cashapp'} onChange={()=>choose('')}/> Other · Cash or check · 1.5% convenience fee</label>
           {method!=='cashapp' && <>
             <label>Choose a payment method
               <select value={method} onChange={e=>choose(e.target.value)} style={inputStyle}>
@@ -127,7 +130,7 @@ export default function PaymentPanel() {
                 <option value="cashier_check">Cashier’s check</option>
               </select>
             </label>
-            <p style={{lineHeight:1.6,margin:0}}>Arrange delivery with your manager in the <a href="/tenant/inbox" style={{color:T.tan}}>portal inbox</a>. Request a receipt and report the payment here only after handing it over. No convenience fee is added.</p>
+            <p style={{lineHeight:1.6,margin:0}}>Arrange delivery with your manager in the <a href="/tenant/inbox" style={{color:T.tan}}>portal inbox</a>. Request a receipt and report the payment here only after handing it over. The 1.5% convenience fee is calculated on the rent amount you enter below.</p>
           </>}
             <label htmlFor="rent-payment-month" style={{fontSize:13,color:T.textMid}}>Rent month being paid</label>
             <input id="rent-payment-month" type="month" value={rentMonth} onChange={e=>{setRentMonth(e.target.value);setPaid(false);setCopyStatus('')}} style={{...inputStyle,colorScheme:T.isDark?'dark':'light'}}/>
@@ -182,11 +185,11 @@ export default function PaymentPanel() {
         }}>
           <div>
             <label htmlFor="payment-amount" style={{ fontSize: '11px', letterSpacing: '1px', color: T.textDim, textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
-              Amount ($)
+              Rent amount before fees ($)
             </label>
             <input id="payment-amount"
-              type='number' min='1' step='0.01' value={amount}
-              onChange={e => setAmount(e.target.value)}
+              type='number' disabled={btnState!=='idle'} min='0.01' step='0.01' value={amount}
+              onChange={e => {setAmount(e.target.value);setPaid(false)}}
               placeholder='0.00'
               style={inputStyle}
               onFocus={e => e.target.style.borderColor = T.terra}
@@ -194,6 +197,11 @@ export default function PaymentPanel() {
             />
           </div>
 
+          {method && btnState!=='success' && <div aria-live="polite" style={{color:T.bright,lineHeight:1.8}}>
+            <div>Convenience fee {method==='cashapp'?'':'(1.5%)'} <strong>{quote ? fmt(quote.fee) : '—'}</strong></div>
+            <div>Total to pay <strong>{quote ? fmt(quote.total) : '—'}</strong></div>
+            {method!=='cashapp' && <small>Only the rent amount is credited to your rent balance. To avoid the fee, choose Cash App.</small>}
+          </div>}
           <div>
             <label htmlFor="payment-referenceNote" style={{ fontSize: '11px', letterSpacing: '1px', color: T.textDim, textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
               {method==='cashapp'?'Cash App reference (optional)':'Receipt reference (optional) · Omit bank details'}
@@ -210,12 +218,12 @@ export default function PaymentPanel() {
 
           <label style={{display:'flex',alignItems:'center',gap:10,fontSize:14,color:T.bright,lineHeight:1.5}}>
             <input type="checkbox" checked={paid} onChange={e=>setPaid(e.target.checked)} disabled={btnState!=='idle'} style={{width:20,flexShrink:0,accentColor:T.terra}}/>
-            I have already {method==='cashapp'?'sent this payment through Cash App':'delivered this payment to management'}.
+            I have already {method==='cashapp'?'sent this payment through Cash App':'delivered this payment to management'}{quote && method ? ' totaling '+fmt(quote.total) : ''}.
           </label>
           {/* Animated submit button */}
           <button
             onClick={btnState === 'idle' ? handleSubmit : undefined}
-            disabled={btnState !== 'idle' || !paid || !method || !rentMonth}
+            disabled={btnState !== 'idle' || !paid || !quote || !method || !rentMonth}
             style={{
               padding: '14px', borderRadius: '10px', border: 'none',
               fontFamily: font, fontSize: '13px', fontWeight: 500,
@@ -255,7 +263,9 @@ export default function PaymentPanel() {
             Payment Notification
           </div>
           {[
-            ['Amount', submittedAmount ? fmt(submittedAmount) : '—'],
+            ['Rent', submittedAmount ? fmt(submittedAmount.rent) : '—'],
+            ['Convenience fee', submittedAmount ? fmt(submittedAmount.fee) : '—'],
+            ['Total reported', submittedAmount ? fmt(submittedAmount.total) : '—'],
             ['Method', labels[method]],
             ['Status', 'Pending Manager Review'],
           ].map(([label, val], i) => (
