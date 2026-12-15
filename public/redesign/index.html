@@ -464,7 +464,7 @@ body.notes .sample { background: rgba(224,160,48,.22); border-radius: 3px; box-s
   <div class="wrap">
     <div>
       <a class="brand" href="#home"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><polygon points="12,3 3,13 21,13" fill="none" stroke="var(--accent)" stroke-width="1.8"/><rect x="8" y="13" width="8" height="7" fill="none" stroke="var(--accent)" stroke-width="1.5" rx="1"/></svg><span>In Time Realty</span></a>
-      <p class="muted" style="margin-top:14px;font-size:15px;max-width:28em">Locally owned rental homes in Wichita and Derby, Kansas. An Omnivation company.</p>
+      <p style="margin-top:14px;font-family:var(--serif);font-style:italic;font-size:18px;color:var(--accent)">Where timing meets opportunity.</p><p class="muted" style="margin-top:6px;font-size:15px;max-width:28em">Locally owned rental homes in Wichita and Derby, Kansas. An Omnivation company.</p>
     </div>
     <div><h4>Renting</h4><a href="#renting">How renting works</a><a href="#contact">Ask about availability</a><a href="#about">About us</a></div>
     <div><h4>Residents</h4><a href="#residents">Sign in</a><a href="#residents">Request maintenance</a><a href="mailto:intimer.e@gmail.com">intimer.e@gmail.com</a></div>
@@ -704,7 +704,7 @@ function contactBlock({ title = 'Ask us anything.', intro = 'A real person reads
     <div class="rv">
       <h2 style="font-size:clamp(30px,3.8vw,44px);line-height:1.12;margin-bottom:16px">${title}</h2>
       <p class="muted" style="font-size:17px;margin-bottom:32px">${intro}</p>
-      <div class="info" data-note="The live site lists two different emails (intimer.e@gmail.com and hello@intime.rentals). Pick one and use it everywhere.">
+      <div class="info" data-note="One email everywhere: intimer.e@gmail.com. No phone number.">
         <div class="item"><div class="mono">Email</div><a class="link" href="mailto:intimer.e@gmail.com">intimer.e@gmail.com</a></div>
         <div class="item"><div class="mono">Area</div><div>Wichita &amp; Derby, Kansas</div></div>
       </div>
@@ -731,9 +731,9 @@ function homeA() {
   <section class="a-hero">
     <div class="wrap">
       <div>
-        <div class="where hero-in" style="--hd:0ms" data-note="'An Omnivation Company' was the first thing visitors read. It now sits in the footer and About page. Lead with where and what."><i></i>Rental homes in Wichita &amp; Derby, Kansas</div>
+        <div class="where hero-in" style="--hd:0ms" data-note="Your slogan leads. 'An Omnivation Company' moved to the footer and About page."><i></i>Where timing meets opportunity</div>
         <h1 class="hero-in" style="--hd:120ms" data-note="'Renting made simple, living made home' could belong to any company. This line makes a promise a local landlord can keep.">Good homes, kept up by people who <em class="em-a" style="font-style:italic">answer</em>.</h1>
-        <p class="lede hero-in" style="--hd:240ms">We own and manage every home we rent. When something breaks, you reach us, not a call center. Rent, your lease, and repairs all live in one resident portal.</p>
+        <p class="lede hero-in" style="--hd:240ms">Rental homes in Wichita and Derby, Kansas. We own and manage every one. When something breaks, you reach us, not a call center. Rent, your lease, and repairs all live in one resident portal.</p>
         <div class="ctas hero-in" style="--hd:360ms" data-note="'View Properties' used to scroll to the feature grid. Both buttons now go where they say.">
           <a class="btn btn-primary" href="#contact">Ask about availability <span class="arr">→</span></a>
           <a class="btn btn-ghost" href="#residents">I live here</a>
@@ -800,7 +800,7 @@ function homeB() {
   return `
   <section class="b-hero">
     <div class="wrap">
-      <div class="mono hero-in" style="--hd:0ms;margin-bottom:24px">In Time Realty · Wichita &amp; Derby, Kansas</div>
+      <div class="mono hero-in" style="--hd:0ms;margin-bottom:24px">In Time Realty · Where timing meets opportunity</div>
       <h1 class="hero-in" style="--hd:100ms" data-note="This version reads like a local business. A big serif headline about the place, with no startup-style feature grid.">Rental homes in Wichita, <em>looked after</em> properly.</h1>
       <div class="sub">
         <p class="hero-in" style="--hd:250ms">We’re a small, local landlord. We own every home we rent, fix things when they break, and answer when you write.</p>
@@ -817,10 +817,10 @@ function homeB() {
 
   <section class="sec sec-alt">
     <div class="wrap letter">
-      <div class="rv"><div class="kicker">A note from us</div><p class="muted" style="font-size:16px">Why we started In Time, in our own words.</p></div>
-      <div class="rv" style="--rd:120ms" data-note="This is the Authenticity principle from the research. Put your real story here, in your own voice. The text is a placeholder for you to rewrite.">
-        <blockquote><p>${S('We started In Time because we’d been tenants too. We remember mailing checks, leaving voicemails about a broken heater, and never hearing back.')}</p>
-        <p>${S('So we run it the way we wanted to be treated. Small enough to know every home, organized enough that nothing slips.')}</p></blockquote>
+      <div class="rv"><div class="kicker">A note from us</div><p class="muted" style="font-size:16px">Why we do this.</p></div>
+      <div class="rv" style="--rd:120ms" data-note="Your mission, in your words, tightened up.">
+        <blockquote><p>We started In Time Realty to offer housing people can count on: consistent, well kept, and honest.</p>
+        <p>We believe in square business. We treat every resident fairly, keep our word, and ask the same in return. When both sides do their part, renting is simple.</p></blockquote>
         <div class="sig">The In Time team · Wichita, KS</div>
       </div>
     </div>
@@ -944,19 +944,21 @@ function pageAbout() {
   return `
   <section class="page-hero"><div class="wrap">
     <div class="mono crumb">About</div>
-    <h1 class="hero-in">A local landlord that runs like it should.</h1>
+    <h1 class="hero-in">Where timing meets opportunity.</h1>
+    <p class="hero-in" style="--hd:120ms">Housing that’s consistent, quality, and honest.</p>
   </div></section>
   <section class="sec" style="padding-top:56px"><div class="wrap">
-    <div class="prose rv" data-note="The live About page says 'More detail coming soon.' Rewrite this placeholder story in your own words, and add a photo of you or a home you manage.">
-      <p>In Time Realty owns and manages rental homes in Wichita and Derby, Kansas. We’re part of Omnivation, ${S('a small Kansas company that builds and runs local businesses')}.</p>
-      <p>${S('We started because we’d been renters too. Paper checks, voicemails, and repairs that took weeks.')} So we built our own resident portal. Rent, leases, and repair requests run through one system, and every one gets a reply.</p>
-      <h2>How we work</h2>
-      <p>We don’t outsource management. The people who answer your messages are the people who own the homes. If something can’t be fixed right away, we’ll tell you when it will be.</p>
+    <div class="prose rv" data-note="Your 'why' and your square-business idea, refined. Add a photo of you or one of your homes here when you have one.">
+      <p>In Time Realty owns and manages rental homes in Wichita and Derby, Kansas. We’re an Omnivation company.</p>
+      <p>Our goal is simple: provide housing that is consistent, quality, and honest. The same standard in every home, repairs done right, and straight answers when you ask.</p>
+      <h2>Square business</h2>
+      <p>We believe a lease is a two-way promise. We keep the homes in good shape, respond when you reach out, and do what we say we’ll do. In return, we ask residents to pay on time, take care of the home, and tell us early when something’s wrong.</p>
+      <p>Fair dealing, both ways. That’s the whole idea.</p>
     </div>
     <div class="values rv">
-      <div><span class="mono">01</span><h3>Answer every message</h3><p>Within one business day, usually sooner.</p></div>
-      <div><span class="mono">02</span><h3>Fix it properly</h3><p>Licensed trades for plumbing, electrical, and HVAC.</p></div>
-      <div><span class="mono">03</span><h3>No surprise fees</h3><p>What you’ll pay is explained before you apply.</p></div>
+      <div><span class="mono">Consistent</span><h3>The same standard, every time</h3><p>Every home held to the same standard, and every question gets a reply within one business day.</p></div>
+      <div><span class="mono">Quality</span><h3>Repairs done right</h3><p>Problems get fixed properly, not patched over.</p></div>
+      <div><span class="mono">Honest</span><h3>No surprises</h3><p>Clear terms, fees explained before you apply, and straight answers.</p></div>
     </div>
   </div></section>`;
 }
