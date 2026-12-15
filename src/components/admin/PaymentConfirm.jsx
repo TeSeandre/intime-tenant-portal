@@ -138,7 +138,7 @@ export default function PaymentConfirm() {
                         {p.tenants?.email}
                       </p>
                       <p style={{ fontSize: '11px', color: T.textDim, marginTop: '3px' }}>
-                        {p.method === 'cashapp' ? 'Cash App' : p.method === 'zelle' ? 'Zelle' : p.method || 'Other'} · Due: {fmtDate(p.due_date)} · Submitted: {fmtDate(p.created_at)}
+                        {p.method === 'cashapp' ? 'Cash App' : p.method === 'zelle' ? 'Zelle' : p.method === 'cashier_check' ? 'Cashier’s check' : p.method === 'cash' ? 'Cash' : p.method || 'Other'} · Due: {fmtDate(p.due_date)} · Submitted: {fmtDate(p.created_at)}
                       </p>
                       {p.reference_note && (
                         <p style={{

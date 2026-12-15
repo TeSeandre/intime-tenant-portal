@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import NavLayout from '../shared/NavLayout'
 import { useAuth } from '../../hooks/useAuth'
 import { useLedger } from '../../hooks/useLedger'
-import { submitCashAppPayment } from '../../lib/payments'
+import { submitRentPayment } from '../../lib/payments'
 import T from '../../lib/theme'
 const font = "'DM Sans', 'Avenir', sans-serif"
 const mono = "'DM Mono', 'SF Mono', monospace"
@@ -16,17 +16,24 @@ const inputStyle = {
 
 export default function PaymentPanel() {
   const { user, profile } = useAuth()
-  const { balance, loading: ledgerLoading, error: ledgerError } = useLedger(user?.id)
+  const { charges, balance, loading: ledgerLoading, error: ledgerError } = useLedger(user?.id)
   const [amount, setAmount] = useState('')
   const [referenceNote, setReferenceNote] = useState('')
-  const [dueDate, setDueDate] = useState('')
+  const [method, setMethod] = useState('cashapp')
+  const labels = { cashapp: 'Cash App', cash: 'Cash', cashier_check: "Cashier’s check" }
+  function choose(next) {
+    setMethod(next)
+    setPaid(false)
+    setReferenceNote('')
+    setCopyStatus('')
+    setError(null)
+  }
   const [btnState, setBtnState] = useState('idle') // idle | processing | success
   const [error, setError] = useState(null)
   const [submittedAmount, setSubmittedAmount] = useState(null)
   const [paid, setPaid] = useState(false)
   const [rentMonth, setRentMonth] = useState(() => {
-    const now = new Date()
-    return now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0')
+    return new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Chicago'}).format(new Date()).slice(0,7)
   })
   const [copyStatus, setCopyStatus] = useState('')
   const tenantName = (profile?.full_name || '').trim().replace(/[|\r\n]/g, ' ').replace(/\s+/g,' ')
@@ -42,6 +49,10 @@ export default function PaymentPanel() {
 
   async function handleSubmit() {
     if (submitting.current || !paid) return
+    if (!labels[method] || !/^\d{4}-(0[1-9]|1[0-2])$/.test(rentMonth)) {
+      setError('Select a payment method and rent month.')
+      return
+    }
     if (!/^\d+(?:\.\d{1,2})?$/.test(amount) || Number(amount) <= 0) {
       setError('Enter a valid payment amount.')
       return
@@ -54,17 +65,18 @@ export default function PaymentPanel() {
     setError(null)
     setBtnState('processing')
     try {
-      const { error: payErr } = await submitCashAppPayment({
+      const { error: payErr } = await submitRentPayment({
         amount: Number(amount),
-        dueDate: dueDate || null,
-        referenceNote: referenceNote.trim() || null,
+        method,
+        dueDate: charges.find(c=>c.type==="rent" && c.date?.startsWith(rentMonth+"-"))?.date ?? rentMonth + "-01",
+        referenceNote: ['RENT', rentMonth, referenceNote.trim()].filter(Boolean).join(' | '),
       })
       if (payErr) throw payErr
       setSubmittedAmount(Number(amount))
       setBtnState('success')
       setAmount('')
       setReferenceNote('')
-      setDueDate('')
+      setPaid(false)
     } catch {
       setError('Submission could not be verified. Check payment history before retrying; do not send money again.')
       setBtnState('idle')
@@ -102,7 +114,25 @@ export default function PaymentPanel() {
         </div>
 
         {ledgerError && <p role="alert" style={{ color: T.tan }}>Balance unavailable. Confirm the amount with your manager before submitting.</p>}
-        {/* Cash App instructions */}
+
+        <fieldset disabled={btnState!=='idle'} style={{border:0,padding:0,margin:'0 0 18px',display:'grid',gap:12,color:T.bright,minWidth:0}}>
+          <legend style={{marginBottom:12}}>Payment method</legend>
+          <label><input type="radio" name="channel" checked={method==='cashapp'} onChange={()=>choose('cashapp')}/> Cash App · Preferred · No portal fee</label>
+          <label><input type="radio" name="channel" checked={method!=='cashapp'} onChange={()=>choose('')}/> Other · Cash or check</label>
+          {method!=='cashapp' && <>
+            <label>Choose a payment method
+              <select value={method} onChange={e=>choose(e.target.value)} style={inputStyle}>
+                <option value="">Select a method</option>
+                <option value="cash">Cash</option>
+                <option value="cashier_check">Cashier’s check</option>
+              </select>
+            </label>
+            <p style={{lineHeight:1.6,margin:0}}>Arrange delivery with your manager in the <a href="/tenant/inbox" style={{color:T.tan}}>portal inbox</a>. Request a receipt and report the payment here only after handing it over. No convenience fee is added.</p>
+          </>}
+            <label htmlFor="rent-payment-month" style={{fontSize:13,color:T.textMid}}>Rent month being paid</label>
+            <input id="rent-payment-month" type="month" value={rentMonth} onChange={e=>{setRentMonth(e.target.value);setPaid(false);setCopyStatus('')}} style={{...inputStyle,colorScheme:T.isDark?'dark':'light'}}/>
+        </fieldset>
+        {method==='cashapp' && (
         <div style={{
           background: T.bgCard, borderRadius: '10px', padding: '14px 16px',
           border: `1px solid ${T.tanFaded}`, marginBottom: '20px',
@@ -123,8 +153,6 @@ export default function PaymentPanel() {
             ))}
           </ol>
           <div style={{marginTop:16,background:T.bgAlt,border:'1px solid '+T.tanGhost,borderRadius:10,padding:14,display:'grid',gap:10}}>
-            <label htmlFor="rent-payment-month" style={{fontSize:13,color:T.textMid}}>Rent month being paid</label>
-            <input id="rent-payment-month" type="month" value={rentMonth} onChange={e=>{setRentMonth(e.target.value);setCopyStatus('')}} style={{...inputStyle,colorScheme:T.isDark?'dark':'light'}}/>
             <label htmlFor="cashapp-rent-note" style={{fontSize:13,color:T.bright}}>Required Cash App payment note</label>
             <input id="cashapp-rent-note" readOnly value={paymentMemo} onFocus={e=>e.target.select()} style={{...inputStyle,fontFamily:mono}}/>
             <button type="button" onClick={copyMemo} disabled={!tenantName || !/^\d{4}-\d{2}$/.test(rentMonth)} style={{padding:12,borderRadius:8,border:'1px solid '+T.tanGhost,background:T.bgHover,color:T.bright,fontSize:14}}>Copy payment note</button>
@@ -135,7 +163,7 @@ export default function PaymentPanel() {
           <a href="https://cash.app/$HamiltonITRE" target="_blank" rel="noopener noreferrer" style={{display:'block',marginTop:16,padding:'14px',textAlign:'center',borderRadius:10,background:T.terra,color:T.bg,fontSize:15,fontWeight:600,textDecoration:'none',boxShadow:`0 4px 16px ${T.terraGlow}`}}>Open Cash App</a>
           <p style={{fontFamily:mono,fontSize:14,color:T.bright,textAlign:'center',marginTop:10}}>$HamiltonITRE</p>
           <p style={{fontSize:13,color:T.textMid,lineHeight:1.6,marginTop:8}}>This opens Cash App in a separate tab. InTime does not collect or automatically verify funds. A payment notification is not proof of receipt.</p>
-        </div>
+        </div>)}
 
         {error && (
           <div style={{
@@ -167,24 +195,11 @@ export default function PaymentPanel() {
           </div>
 
           <div>
-            <label htmlFor="payment-dueDate" style={{ fontSize: '11px', letterSpacing: '1px', color: T.textDim, textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
-              Due Date (optional)
-            </label>
-            <input id="payment-dueDate"
-              type='date' value={dueDate}
-              onChange={e => setDueDate(e.target.value)}
-              style={{ ...inputStyle, colorScheme: 'dark' }}
-              onFocus={e => e.target.style.borderColor = T.terra}
-              onBlur={e => e.target.style.borderColor = T.tanFaded}
-            />
-          </div>
-
-          <div>
             <label htmlFor="payment-referenceNote" style={{ fontSize: '11px', letterSpacing: '1px', color: T.textDim, textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
-              Cash App transaction reference / note (optional)
+              {method==='cashapp'?'Cash App reference (optional)':'Receipt reference (optional) · Omit bank details'}
             </label>
             <textarea id="payment-referenceNote"
-              rows={2} value={referenceNote}
+              rows={2} maxLength={180} value={referenceNote}
               onChange={e => setReferenceNote(e.target.value)}
               placeholder='Enter a transaction reference or note'
               style={{ ...inputStyle, resize: 'none' }}
@@ -195,12 +210,12 @@ export default function PaymentPanel() {
 
           <label style={{display:'flex',alignItems:'center',gap:10,fontSize:14,color:T.bright,lineHeight:1.5}}>
             <input type="checkbox" checked={paid} onChange={e=>setPaid(e.target.checked)} disabled={btnState!=='idle'} style={{width:20,flexShrink:0,accentColor:T.terra}}/>
-            I have already sent this payment through Cash App.
+            I have already {method==='cashapp'?'sent this payment through Cash App':'delivered this payment to management'}.
           </label>
           {/* Animated submit button */}
           <button
             onClick={btnState === 'idle' ? handleSubmit : undefined}
-            disabled={btnState !== 'idle' || !paid}
+            disabled={btnState !== 'idle' || !paid || !method || !rentMonth}
             style={{
               padding: '14px', borderRadius: '10px', border: 'none',
               fontFamily: font, fontSize: '13px', fontWeight: 500,
@@ -220,7 +235,7 @@ export default function PaymentPanel() {
               }} />
             )}
             <span style={{ position: 'relative', zIndex: 1 }}>
-              {btnState === 'idle' && 'Report Cash App Payment'}
+              {btnState === 'idle' && 'Report payment'}
               {btnState === 'processing' && 'Processing...'}
               {btnState === 'success' && '✓ Submitted for Review'}
             </span>
@@ -241,7 +256,7 @@ export default function PaymentPanel() {
           </div>
           {[
             ['Amount', submittedAmount ? fmt(submittedAmount) : '—'],
-            ['Method', 'Cash App'],
+            ['Method', labels[method]],
             ['Status', 'Pending Manager Review'],
           ].map(([label, val], i) => (
             <div key={label} style={{
