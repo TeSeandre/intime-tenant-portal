@@ -1,4 +1,7 @@
+import ReceiptHistory from '../shared/ReceiptHistory'
+import ReportedFee from '../shared/ReportedFee'
 import { useRef, useState, useEffect } from 'react'
+import HouseSpinner from '../shared/HouseSpinner'
 import NavLayout from '../shared/NavLayout'
 import { useAuth } from '../../hooks/useAuth'
 import { useLedger } from '../../hooks/useLedger'
@@ -19,7 +22,7 @@ function fmt(n) {
 
 function fmtDate(d) {
   if (!d) return '—'
-  return new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+  return new Date(d.length===10 ? d+'T12:00:00' : d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
 function SummaryCard({ label, value, accent }) {
@@ -56,21 +59,11 @@ function SummaryCard({ label, value, accent }) {
 
 export default function PaymentHistory() {
   const { user } = useAuth()
-  const { payments, charges, balance, totalCharged, totalPaid, loading } = useLedger(user?.id)
+  const { payments, charges, balance, totalCharged, totalPaid, loading, error } = useLedger(user?.id)
 
+  if (error) return <NavLayout><div role="alert"><h1>Payment history unavailable</h1><p>Refresh the page to try again. No balance is shown until your records load successfully.</p></div></NavLayout>
   if (loading) {
-    return (
-      <NavLayout>
-        <div style={{ display: 'flex', justifyContent: 'center', padding: '64px' }}>
-          <div style={{
-            width: '28px', height: '28px', borderRadius: '50%',
-            border: `2px solid ${T.terra}`, borderTopColor: 'transparent',
-            animation: 'spin 0.8s linear infinite',
-          }} />
-          <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-        </div>
-      </NavLayout>
-    )
+    return <NavLayout><HouseSpinner compact message="Loading your records" /></NavLayout>
   }
 
   return (
@@ -84,9 +77,11 @@ export default function PaymentHistory() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginBottom: '28px' }}>
           <SummaryCard label="Charged" value={fmt(totalCharged)} />
           <SummaryCard label="Paid" value={fmt(totalPaid)} accent="green" />
-          <SummaryCard label="Balance" value={fmt(balance)} accent={balance > 0 ? 'red' : 'green'} />
+          <SummaryCard label="Balance" value={charges.length ? fmt(balance) : '—'} accent={balance > 0 ? 'red' : 'green'} />
         </div>
 
+        {!charges.length && <p style={{color:T.textMid,marginBottom:16}}>No charges have been posted. Your balance has not been established.</p>}
+        <ReceiptHistory tenantId={user.id} />
         {/* Payments */}
         <section style={{ marginBottom: '28px' }}>
           <div style={{ fontSize: '9px', letterSpacing: '2px', color: T.textDim, textTransform: 'uppercase', marginBottom: '12px' }}>
@@ -106,10 +101,10 @@ export default function PaymentHistory() {
                   }}>
                     <div>
                       <p style={{ fontSize: '14px', fontWeight: 500, color: T.tan, margin: 0, fontFamily: mono }}>
-                        {fmt(p.amount)}
+                        {fmt(p.amount)}<ReportedFee payment={p} />
                       </p>
                       <p style={{ fontSize: '11px', color: T.textDim, marginTop: '3px' }}>
-                        Due: {fmtDate(p.due_date)} · Paid: {fmtDate(p.paid_date)}
+                        {p.method === 'cashapp' ? 'Cash App' : p.method === 'zelle' ? 'Zelle' : p.method === 'cashier_check' ? 'Cashier’s check' : p.method === 'cash' ? 'Cash' : p.method || 'Other'} · Due: {fmtDate(p.due_date)} · Paid: {fmtDate(p.paid_date)}
                       </p>
                       {p.reference_note && (
                         <p style={{ fontSize: '11px', color: T.textMid, marginTop: '3px' }}>

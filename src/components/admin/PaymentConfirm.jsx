@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import ReportedFee from '../shared/ReportedFee'
+import { useCallback, useEffect, useState } from 'react'
 import NavLayout from '../shared/NavLayout'
-import { useAuth } from '../../hooks/useAuth'
 import { confirmPayment, rejectPayment } from '../../lib/payments'
 import { supabase } from '../../lib/supabase'
 import T from '../../lib/theme'
@@ -20,13 +20,13 @@ const STATUS_COLOR = {
 }
 
 export default function PaymentConfirm() {
-  const { user } = useAuth()
   const [payments, setPayments] = useState([])
   const [loading, setLoading] = useState(true)
   const [processing, setProcessing] = useState(null)
   const [filter, setFilter] = useState('pending')
+  const [operationError, setOperationError] = useState(null)
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true)
     try {
       let query = supabase
@@ -38,35 +38,37 @@ export default function PaymentConfirm() {
       if (error) throw error
       setPayments(data)
     } catch {
-      // non-fatal
+      setOperationError('Unable to load payments. Refresh and try again.')
     } finally {
       setLoading(false)
     }
-  }
+  }, [filter])
 
-  useEffect(() => { load() }, [filter])
+  useEffect(() => { load() }, [load])
 
   async function handleConfirm(paymentId) {
+    setOperationError(null)
     setProcessing(paymentId)
     try {
       const { error } = await confirmPayment(paymentId)
       if (error) throw error
       await load()
     } catch {
-      // surface inline
+      setOperationError('Payment status could not be verified. Refresh before retrying.')
     } finally {
       setProcessing(null)
     }
   }
 
   async function handleReject(paymentId) {
+    setOperationError(null)
     setProcessing(paymentId)
     try {
       const { error } = await rejectPayment(paymentId)
       if (error) throw error
       await load()
     } catch {
-      // surface inline
+      setOperationError('Payment status could not be verified. Refresh before retrying.')
     } finally {
       setProcessing(null)
     }
@@ -81,6 +83,7 @@ export default function PaymentConfirm() {
           Payments
         </h1>
 
+        {operationError && <p role="alert" style={{ color: T.tan }}>{operationError}</p>}
         {/* Filter tabs */}
         <div style={{
           display: 'flex', gap: '4px', marginBottom: '20px',
@@ -130,13 +133,13 @@ export default function PaymentConfirm() {
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <p style={{ fontSize: '13px', fontWeight: 500, color: T.tan, margin: 0 }}>
                         {p.tenants?.name ?? 'Unknown'} —{' '}
-                        <span style={{ fontFamily: mono }}>${Number(p.amount).toFixed(2)}</span>
+                        <span style={{ fontFamily: mono }}>${Number(p.amount).toFixed(2)}</span><ReportedFee payment={p} />
                       </p>
                       <p style={{ fontSize: '11px', color: T.textDim, marginTop: '3px', fontFamily: mono }}>
                         {p.tenants?.email}
                       </p>
                       <p style={{ fontSize: '11px', color: T.textDim, marginTop: '3px' }}>
-                        Due: {fmtDate(p.due_date)} · Submitted: {fmtDate(p.created_at)}
+                        {p.method === 'cashapp' ? 'Cash App' : p.method === 'zelle' ? 'Zelle' : p.method === 'cashier_check' ? 'Cashier’s check' : p.method === 'cash' ? 'Cash' : p.method || 'Other'} · Due: {fmtDate(p.due_date)} · Submitted: {fmtDate(p.created_at)}
                       </p>
                       {p.reference_note && (
                         <p style={{
@@ -161,10 +164,10 @@ export default function PaymentConfirm() {
                   {p.status === 'pending' && (
                     <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
                       <button
-                        onClick={() => handleConfirm(p.id)}
+                        onClick={() => { if (window.confirm('Confirm that you have independently verified receipt of this payment?')) handleConfirm(p.id) }}
                         disabled={busy}
                         style={{
-                          flex: 1, padding: '9px', borderRadius: '8px', border: 'none',
+                          flex: 1, padding: '9px', borderRadius: '8px',
                           background: busy ? T.bgHover : 'rgba(107,132,85,0.2)',
                           color: busy ? T.textDim : '#6B8455',
                           fontSize: '12px', fontWeight: 500, fontFamily: font,
@@ -179,7 +182,7 @@ export default function PaymentConfirm() {
                         onClick={() => handleReject(p.id)}
                         disabled={busy}
                         style={{
-                          flex: 1, padding: '9px', borderRadius: '8px', border: 'none',
+                          flex: 1, padding: '9px', borderRadius: '8px',
                           background: busy ? T.bgHover : 'rgba(180,60,60,0.1)',
                           color: busy ? T.textDim : '#C05050',
                           fontSize: '12px', fontWeight: 500, fontFamily: font,
