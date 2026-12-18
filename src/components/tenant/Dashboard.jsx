@@ -1,3 +1,4 @@
+import RenewalReminder from './RenewalReminder'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import NavLayout from '../shared/NavLayout'
@@ -182,6 +183,7 @@ export default function TenantDashboard() {
           </StatCard>
         </div>
 
+        <RenewalReminder />
         {/* Quick actions */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '32px' }}>
           <Link to='/tenant/payments' style={{

@@ -10,6 +10,7 @@ const tenantLinks = [
   { to: '/tenant/payment-history', label: 'History' },
   { to: '/tenant/lease', label: 'Lease' },
   { to: '/tenant/maintenance', label: 'Maintenance' },
+  { to: '/tenant/lease-renewal', label: 'Renewal' },
   { to: '/tenant/inbox', label: 'Inbox' },
   { to: '/tenant/profile', label: 'Profile' },
   { to: '/tenant/review', label: 'Review' },
@@ -22,6 +23,7 @@ const adminLinks = [
   { to: '/admin/maintenance', label: 'Maintenance' },
   { to: '/admin/announcements', label: 'Announcements' },
   { to: '/admin/inquiries', label: 'Inquiries' },
+  { to: '/admin/renewals', label: 'Renewals' },
 ]
 
 export default function NavLayout({ children }) {

@@ -1,3 +1,5 @@
+import LeaseRenewal from './components/tenant/LeaseRenewal'
+import RenewalAdmin from './components/admin/RenewalAdmin'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from './hooks/useAuth'
 import HouseSpinner from './components/shared/HouseSpinner'
@@ -73,6 +75,7 @@ export default function App() {
         <Route path='/tenant/payments' element={<RequireTenant><PaymentPanel /></RequireTenant>} />
         <Route path='/tenant/payment-history' element={<RequireTenant><PaymentHistory /></RequireTenant>} />
         <Route path='/tenant/lease' element={<RequireTenant><LeaseViewer /></RequireTenant>} />
+        <Route path='/tenant/lease-renewal' element={<RequireTenant><LeaseRenewal /></RequireTenant>} />
         <Route path='/tenant/maintenance' element={<RequireTenant><MaintenanceForm /></RequireTenant>} />
         <Route path='/tenant/inbox' element={<RequireTenant><Inbox /></RequireTenant>} />
         <Route path='/tenant/profile' element={<RequireTenant><Profile /></RequireTenant>} />
@@ -86,6 +89,7 @@ export default function App() {
         <Route path='/admin/announcements' element={<RequireAdmin><AnnouncementBoard /></RequireAdmin>} />
         <Route path='/admin/maintenance' element={<RequireAdmin><MaintenanceQueue /></RequireAdmin>} />
         <Route path='/admin/inquiries' element={<RequireAdmin><Inquiries /></RequireAdmin>} />
+        <Route path='/admin/renewals' element={<RequireAdmin><RenewalAdmin /></RequireAdmin>} />
 
         {/* Public landing */}
         <Route path='/privacy' element={<PrivacyPage />} />
